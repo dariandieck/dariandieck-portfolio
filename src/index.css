@@ -1,0 +1,16 @@
+@import "@fontsource/instrument-serif/latin-400.css";
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  font-family: "Instrument Serif", serif;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(3.5rem, 12vw, 8rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
