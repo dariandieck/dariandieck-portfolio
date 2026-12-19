@@ -4,7 +4,7 @@
 - Personal portfolio / business card website at `dariandieck.com`, hosted on Cloudflare.
 
 ## Status
-- Done: minimal setup (Vite, React, TypeScript), single page with centered "Welcome." and the short commit hash below; `dariandieck.com` serves this repo
+- Done: minimal setup (Vite, React, TypeScript), single page with centered "Welcome.", the short commit hash and a link to RustyTouchDeck; `dariandieck.com` serves this repo
 - Open: portfolio content and design
 
 ## Decisions & Rules
