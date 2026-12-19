@@ -14,3 +14,13 @@ h1 {
   font-weight: 400;
   letter-spacing: -0.02em;
 }
+
+main {
+  text-align: center;
+}
+
+p {
+  margin: -1rem 0 0;
+  font-size: 1.5rem;
+  color: #767676;
+}
