@@ -26,6 +26,18 @@ export const HANDLES = [
 type Handle = (typeof HANDLES)[number];
 type Box = { x: number; y: number; width: number; height: number };
 
+// Space between the window and the text it avoids when it opens.
+const GAP = 32;
+
+// The box of the text itself: the element spans its whole column.
+function avoidedText() {
+  const element = document.querySelector("[data-terminal-avoid]");
+  if (!element) return null;
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  return range.getBoundingClientRect();
+}
+
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
 
@@ -80,16 +92,30 @@ export function useWindow(
     );
   }
 
-  // Starts in the middle of the right half, where it covers no text.
+  // Starts as central as it can without covering the name: beside it on wide
+  // pages, below it on narrow ones, and smaller where the room is too small.
   useLayoutEffect(() => {
-    const { offsetWidth = 0, offsetHeight = 0 } = windowRef.current ?? {};
+    const element = windowRef.current;
+    if (!element) return;
     const width = document.documentElement.clientWidth;
-    const room = width - offsetWidth;
-    if (width < 720) moveTo(room / 2, 80);
-    else {
+    const height = window.innerHeight;
+    const name = avoidedText();
+    if (width < 720) {
+      const top = name ? name.bottom + GAP : 80;
+      const room = height - top - GAP;
+      if (room < element.offsetHeight) {
+        element.style.height = `${Math.max(MIN_HEIGHT, room)}px`;
+      }
+      moveTo((width - element.offsetWidth) / 2, top);
+    } else {
+      const left = name ? name.right + GAP : 0;
+      const room = width - left - GAP;
+      if (room < element.offsetWidth) {
+        element.style.width = `${Math.max(MIN_WIDTH, room)}px`;
+      }
       moveTo(
-        Math.min(room, width * 0.75 - offsetWidth / 2),
-        Math.max(0, window.innerHeight - offsetHeight) / 2,
+        Math.max(left, (width - element.offsetWidth) / 2),
+        (height - element.offsetHeight) / 2,
       );
     }
   }, []);

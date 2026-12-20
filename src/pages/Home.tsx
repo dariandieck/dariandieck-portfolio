@@ -11,7 +11,7 @@ export function Home({ navigate, openTerminal }: Props) {
   return (
     <main className="home">
       <div className="intro">
-        <h1>Darian Dieck</h1>
+        <h1 data-terminal-avoid>Darian Dieck</h1>
         <p className="study">Dual study program @ DHBW Ravensburg</p>
         <p className="build">build {__COMMIT_HASH__}</p>
         <div className="actions">
