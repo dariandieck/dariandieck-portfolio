@@ -14,12 +14,20 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     border-color 0.25s,
-    color 0.25s;
+    color 0.25s,
+    scale 0.25s ease-out;
+  will-change: scale;
 }
 
 .terminal-button:hover {
   border-color: var(--text);
   color: var(--text);
+}
+
+/* The same as for the portfolio button. */
+.terminal-button:active {
+  scale: 0.9;
+  transition-duration: 0.25s, 0.25s, 0.06s;
 }
 
 .terminal-button svg {

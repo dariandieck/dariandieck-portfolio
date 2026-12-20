@@ -4,7 +4,7 @@
 
 import { execFileSync } from "node:child_process";
 
-const LIMIT = "-n5"; // Per branch, older commits never reach the site.
+const LIMIT = "-n10"; // Per branch, older commits never reach the site.
 const REMOTE = "refs/remotes/origin/";
 
 export function git(...args: string[]) {

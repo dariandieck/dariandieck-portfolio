@@ -12,7 +12,8 @@
   transition:
     background-color 0.25s,
     color 0.25s,
-    scale 0.15s;
+    scale 0.25s ease-out;
+  will-change: scale; /* Otherwise the text jumps a little at the end. */
 }
 
 .portfolio-button:hover {
@@ -20,6 +21,8 @@
   color: var(--text);
 }
 
+/* Shrinks at once and grows back slowly, so a short click is visible too. */
 .portfolio-button:active {
-  scale: 0.94;
+  scale: 0.9;
+  transition-duration: 0.25s, 0.25s, 0.06s;
 }

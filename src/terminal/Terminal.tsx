@@ -1,7 +1,5 @@
 import {
   type KeyboardEvent,
-  type MouseEvent,
-  type PointerEvent,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -10,6 +8,7 @@ import {
 import { pageTransition } from "../lib/pageTransition";
 import type { Theme } from "../lib/useTheme";
 import { complete, greeting, run, userAndHost } from "./shell";
+import { HANDLES, useWindow } from "./useWindow";
 import "./Terminal.css";
 
 type Props = {
@@ -45,7 +44,10 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
   const busy = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
-  const { windowRef, dragHandlers } = useDrag(path);
+  const { windowRef, dragHandlers, resizeHandlers } = useWindow(
+    path,
+    outputRef,
+  );
 
   // Takes the focus and gives it back when the terminal closes.
   useEffect(() => {
@@ -203,6 +205,13 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
           </span>
         </label>
       </div>
+      {HANDLES.map((handle) => (
+        <div
+          className={`terminal-handle ${handle.name}`}
+          key={handle.name}
+          {...resizeHandlers(handle)}
+        />
+      ))}
     </section>
   );
 }
@@ -228,91 +237,4 @@ function Output({ text }: { text: string }) {
       part
     ),
   );
-}
-
-// How much of the bar stays in the page, so the window can be pulled back.
-const GRIP = 64;
-
-type Limits = { left: number; right: number; bottom: number };
-
-// Lets the window be dragged by its bar, also past the edges. Moves the element
-// directly: going through React would render the whole output again for
-// every step of the mouse.
-function useDrag(path: string) {
-  const windowRef = useRef<HTMLElement>(null);
-  const position = useRef({ x: 0, y: 0 });
-  const grip = useRef<{ x: number; y: number; limits: Limits } | null>(null);
-
-  // The window may leave the page on every side but the top, where its bar would
-  // be out of reach.
-  function measureLimits() {
-    const bar = windowRef.current?.firstElementChild as HTMLElement | null;
-    return {
-      left: GRIP - (windowRef.current?.offsetWidth ?? 0),
-      right: document.documentElement.clientWidth - GRIP,
-      bottom: window.innerHeight - (bar?.offsetHeight ?? 0),
-    };
-  }
-
-  function moveTo(x: number, y: number, limits = measureLimits()) {
-    position.current = {
-      x: Math.max(limits.left, Math.min(limits.right, x)),
-      y: Math.max(0, Math.min(limits.bottom, y)),
-    };
-    if (windowRef.current) {
-      const { x, y } = position.current;
-      windowRef.current.style.translate = `${x}px ${y}px`;
-    }
-  }
-
-  // Starts in the middle of the right half, where it covers no text.
-  useLayoutEffect(() => {
-    const { offsetWidth = 0, offsetHeight = 0 } = windowRef.current ?? {};
-    const width = document.documentElement.clientWidth;
-    const room = width - offsetWidth;
-    if (width < 720) moveTo(room / 2, 80);
-    else {
-      moveTo(
-        Math.min(room, width * 0.75 - offsetWidth / 2),
-        Math.max(0, window.innerHeight - offsetHeight) / 2,
-      );
-    }
-  }, []);
-
-  // Keeps the bar in reach when the page gets smaller, also by a scrollbar.
-  useLayoutEffect(() => {
-    const keepInReach = () => moveTo(position.current.x, position.current.y);
-    keepInReach();
-    addEventListener("resize", keepInReach);
-    return () => removeEventListener("resize", keepInReach);
-  }, [path]);
-
-  const release = () => {
-    grip.current = null;
-  };
-
-  return {
-    windowRef,
-    dragHandlers: {
-      // Keeps the focus in the input line while dragging.
-      onMouseDown: (event: MouseEvent) => event.preventDefault(),
-      onPointerDown(event: PointerEvent<HTMLElement>) {
-        if (event.button !== 0) return;
-        if ((event.target as Element).closest("button")) return;
-        event.currentTarget.setPointerCapture(event.pointerId);
-        grip.current = {
-          x: event.clientX - position.current.x,
-          y: event.clientY - position.current.y,
-          limits: measureLimits(),
-        };
-      },
-      onPointerMove(event: PointerEvent<HTMLElement>) {
-        if (!grip.current) return;
-        const { x, y, limits } = grip.current;
-        moveTo(event.clientX - x, event.clientY - y, limits);
-      },
-      onPointerUp: release,
-      onPointerCancel: release,
-    },
-  };
 }
