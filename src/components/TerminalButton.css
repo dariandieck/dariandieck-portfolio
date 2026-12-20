@@ -15,7 +15,8 @@
   transition:
     border-color 0.25s,
     color 0.25s,
-    scale 0.35s cubic-bezier(0.3, 1.9, 0.5, 1);
+    scale 0.25s ease-out;
+  will-change: scale;
 }
 
 .terminal-button:hover {
