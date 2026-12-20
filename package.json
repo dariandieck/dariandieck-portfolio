@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "projects": "node scripts/update-projects.ts"
   },
   "dependencies": {
     "@fontsource/instrument-serif": "^5.3.1",

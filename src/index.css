@@ -8,6 +8,7 @@
   --surface: #f0f0f0;
   --text: #000;
   --muted: #666;
+  --line: #ccc;
   --frame: 1rem;
 }
 
@@ -17,6 +18,7 @@
   --surface: #181818;
   --text: #fff;
   --muted: #a0a0a0;
+  --line: #333;
 }
 
 body {
