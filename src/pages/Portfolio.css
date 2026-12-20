@@ -4,8 +4,37 @@
   padding: clamp(5rem, 12vw, 9rem) clamp(1.25rem, 6vw, 5rem) 4rem;
 }
 
+.portfolio header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+}
+
 .portfolio h1 {
   font-size: clamp(3rem, 5vw, 5rem);
+}
+
+.github-link {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  font-family: "Instrument Serif", serif;
+  font-size: 1.5rem;
+  text-underline-offset: 0.1em;
+}
+
+.github-link svg {
+  width: 0.8em;
+  height: 0.8em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  transition: translate 0.25s;
+}
+
+.github-link:hover svg {
+  translate: 0.15em -0.15em;
 }
 
 .portfolio ul {
