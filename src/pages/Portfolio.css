@@ -15,16 +15,19 @@
   font-size: clamp(3rem, 5vw, 5rem);
 }
 
-.github-link {
+.github-link,
+.top-link {
   display: inline-flex;
   align-items: center;
   color: inherit;
   font-family: "Instrument Serif", serif;
   font-size: 1.5rem;
+  text-decoration: underline;
   text-underline-offset: 0.1em;
 }
 
-.github-link svg {
+.github-link svg,
+.top-link svg {
   width: 0.8em;
   height: 0.8em;
   fill: none;
@@ -41,4 +44,23 @@
   margin: clamp(2.5rem, 6vw, 5rem) 0 0;
   padding: 0;
   list-style: none;
+}
+
+.portfolio footer {
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--line);
+  transition: border-color 0.4s;
+}
+
+.top-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.top-link:hover svg {
+  translate: 0 -0.15em;
 }
