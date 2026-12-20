@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { useTheme } from "./lib/useTheme";
 import { Home } from "./pages/Home";
+import { NotFound } from "./pages/NotFound";
 import { Portfolio } from "./pages/Portfolio";
 
 // Only loaded when somebody opens it.
@@ -9,9 +10,7 @@ const Terminal = lazy(async () => ({
   default: (await import("./terminal/Terminal")).Terminal,
 }));
 
-// Every unknown address shows the start page.
-const currentPage = () =>
-  location.pathname.replace(/\/$/, "") === "/portfolio" ? "/portfolio" : "/";
+const currentPage = () => location.pathname.replace(/\/$/, "") || "/";
 
 export function App() {
   const [path, setPath] = useState(currentPage);
@@ -47,13 +46,15 @@ export function App() {
   return (
     <>
       <ThemeToggle theme={theme} setTheme={setTheme} />
-      {path === "/portfolio" ? (
-        <Portfolio navigate={navigate} />
-      ) : (
+      {path === "/" ? (
         <Home
           navigate={navigate}
           openTerminal={() => setTerminalOpen(true)}
         />
+      ) : path === "/portfolio" ? (
+        <Portfolio navigate={navigate} />
+      ) : (
+        <NotFound navigate={navigate} />
       )}
       {terminalOpen && (
         <Suspense>
