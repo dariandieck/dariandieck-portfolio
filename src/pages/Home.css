@@ -27,25 +27,6 @@
   font-variant-numeric: lining-nums;
 }
 
-.button {
-  margin-top: 1.25rem;
-  padding: 0.8rem 1.8rem;
-  display: inline-block;
-  border: 2px solid var(--text);
-  background: var(--text);
-  color: var(--background);
-  font-size: 1.125rem;
-  text-decoration: none;
-  transition:
-    background-color 0.25s,
-    color 0.25s;
-}
-
-.button:hover {
-  background: transparent;
-  color: var(--text);
-}
-
 .picture {
   background: var(--surface);
   transition: background-color 0.4s;

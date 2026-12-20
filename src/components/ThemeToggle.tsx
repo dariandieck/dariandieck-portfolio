@@ -32,7 +32,16 @@ export function ThemeToggle() {
       {/* A sun that turns into a moon: a circle slides over the disc, the rays
           pull in and two stars appear. The states are in ThemeToggle.css. */}
       <svg viewBox="0 0 32 32" aria-hidden="true">
-        <mask id="moon-shadow">
+        {/* Fixed mask area: by default it follows the size of the disc, and some
+            browsers keep the small sun's area and cut off the moon. */}
+        <mask
+          id="moon-shadow"
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="0"
+          width="32"
+          height="32"
+        >
           <rect width="32" height="32" fill="white" />
           <circle className="shadow" cx="21.5" cy="11" r="9" fill="black" />
         </mask>
