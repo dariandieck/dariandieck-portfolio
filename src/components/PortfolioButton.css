@@ -12,7 +12,7 @@
   transition:
     background-color 0.25s,
     color 0.25s,
-    scale 0.15s;
+    scale 0.35s cubic-bezier(0.3, 1.9, 0.5, 1);
 }
 
 .portfolio-button:hover {
@@ -20,6 +20,8 @@
   color: var(--text);
 }
 
+/* Shrinks at once and springs back, so a short click is visible too. */
 .portfolio-button:active {
-  scale: 0.94;
+  scale: 0.9;
+  transition-duration: 0.25s, 0.25s, 0.06s;
 }
