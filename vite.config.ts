@@ -10,7 +10,7 @@ const commitSha =
 // Cloudflare only answers with status 200 if there is a file for the address, and
 // sends 404.html for all others. src/App.tsx picks the page, so every file is a
 // copy of index.html.
-const PAGES = ["portfolio", "404"];
+const PAGES = ["portfolio", "imprint", "privacy", "404"];
 
 const pageFiles: Plugin = {
   name: "page-files",

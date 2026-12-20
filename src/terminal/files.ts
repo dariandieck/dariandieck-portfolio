@@ -19,9 +19,11 @@ const nodes = new Map<string, Node>([
     {
       type: "directory",
       modified: lastUpdate,
-      children: ["about.txt", "portfolio"],
+      children: ["about.txt", "imprint", "portfolio", "privacy"],
     },
   ],
+  ["/imprint", { type: "directory", modified: "2026-12-20", children: [] }],
+  ["/privacy", { type: "directory", modified: "2026-12-20", children: [] }],
   [
     "/about.txt",
     {

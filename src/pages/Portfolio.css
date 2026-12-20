@@ -1,7 +1,11 @@
+/* The width keeps it from shrinking to its content in the column of #root. */
 .portfolio {
-  max-width: 80rem;
+  --side: clamp(1.25rem, 6vw, 5rem);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(80rem + 2 * var(--side));
   margin: 0 auto;
-  padding: clamp(5rem, 12vw, 9rem) clamp(1.25rem, 6vw, 5rem) 4rem;
+  padding: clamp(5rem, 12vw, 9rem) var(--side) 4rem;
 }
 
 .portfolio header {

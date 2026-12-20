@@ -1,0 +1,31 @@
+/* A column in the middle of the page, as wide as the text. */
+.legal {
+  --side: clamp(1.25rem, 6vw, 5rem);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(40rem + 2 * var(--side));
+  margin: 0 auto;
+  padding: clamp(5rem, 12vw, 9rem) var(--side) 4rem;
+}
+
+.legal h1 {
+  font-size: clamp(3rem, 5vw, 5rem);
+}
+
+.legal-text {
+  margin-top: clamp(2.5rem, 6vw, 5rem);
+  font-size: 1.125rem;
+}
+
+.legal-text h2 {
+  margin: 2.5rem 0 0.5rem;
+  font-family: "Instrument Serif", serif;
+  font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.legal-text a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}

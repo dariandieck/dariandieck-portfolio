@@ -1,9 +1,13 @@
 import { lazy, Suspense, useEffect, useState } from "react";
+import { Footer } from "./components/Footer";
 import { ThemeToggle } from "./components/ThemeToggle";
+import { language } from "./lib/language";
 import { useTheme } from "./lib/useTheme";
 import { Home } from "./pages/Home";
+import { Imprint } from "./pages/Imprint";
 import { NotFound } from "./pages/NotFound";
 import { Portfolio } from "./pages/Portfolio";
+import { Privacy } from "./pages/Privacy";
 
 // Only loaded when somebody opens it.
 const Terminal = lazy(async () => ({
@@ -53,9 +57,14 @@ export function App() {
         />
       ) : path === "/portfolio" ? (
         <Portfolio navigate={navigate} />
+      ) : path === "/imprint" ? (
+        <Imprint navigate={navigate} language={language} />
+      ) : path === "/privacy" ? (
+        <Privacy navigate={navigate} />
       ) : (
         <NotFound navigate={navigate} />
       )}
+      <Footer navigate={navigate} />
       {terminalOpen && (
         <Suspense>
           <Terminal

@@ -30,6 +30,17 @@ body {
   transition: background-color 0.4s;
 }
 
+/* Keeps the footer at the bottom of short pages. */
+#root {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+#root > main {
+  flex-grow: 1;
+}
+
 h1,
 p {
   margin: 0;
