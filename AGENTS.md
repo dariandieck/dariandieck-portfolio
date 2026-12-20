@@ -12,6 +12,7 @@
 - Workers with static assets, no Worker code.
 - Custom domain is managed in the Cloudflare dashboard, not in `wrangler.jsonc`.
 - Keep it minimal: no Vite/React template boilerplate.
+- No license, all rights reserved (noted in the README), instead of MIT, because others should not copy the site.
 - Fonts: Instrument Serif (headings) and Raleway (text), self-hosted via `@fontsource`, instead of the Google Fonts CDN, because of visitor privacy.
 - Projects come from `src/data/projects.json`. `npm run projects` writes it from the GitHub API and is only run by hand, never in the build.
 - Edit `projects.json` freely: `scripts/projects.github.json` holds the last values from GitHub, and a field that differs from it counts as edited and is never overwritten. Do not edit that file. `order` sets the position on the page, lowest first. To hide a project set `include` to `false`; a deleted entry comes back.
