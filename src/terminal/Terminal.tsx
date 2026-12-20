@@ -182,31 +182,34 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
   );
 }
 
-// Lets the window be dragged by its bar, but never out of the page. Moves the
-// element directly: going through React would render the whole output again for
+// How much of the bar stays in the page, so the window can be pulled back.
+const GRIP = 64;
+
+type Limits = { left: number; right: number; bottom: number };
+
+// Lets the window be dragged by its bar, also past the edges. Moves the element
+// directly: going through React would render the whole output again for
 // every step of the mouse.
 function useDrag(path: string) {
   const windowRef = useRef<HTMLElement>(null);
   const position = useRef({ x: 0, y: 0 });
-  const grip = useRef<{
-    x: number;
-    y: number;
-    room: { x: number; y: number };
-  } | null>(null);
+  const grip = useRef<{ x: number; y: number; limits: Limits } | null>(null);
 
-  // How far the window can move without leaving the page.
-  function measureRoom() {
-    const { offsetWidth = 0, offsetHeight = 0 } = windowRef.current ?? {};
+  // The window may leave the page on every side but the top, where its bar would
+  // be out of reach.
+  function measureLimits() {
+    const bar = windowRef.current?.firstElementChild as HTMLElement | null;
     return {
-      x: document.documentElement.clientWidth - offsetWidth,
-      y: window.innerHeight - offsetHeight,
+      left: GRIP - (windowRef.current?.offsetWidth ?? 0),
+      right: document.documentElement.clientWidth - GRIP,
+      bottom: window.innerHeight - (bar?.offsetHeight ?? 0),
     };
   }
 
-  function moveTo(x: number, y: number, room = measureRoom()) {
+  function moveTo(x: number, y: number, limits = measureLimits()) {
     position.current = {
-      x: Math.max(0, Math.min(room.x, x)),
-      y: Math.max(0, Math.min(room.y, y)),
+      x: Math.max(limits.left, Math.min(limits.right, x)),
+      y: Math.max(0, Math.min(limits.bottom, y)),
     };
     if (windowRef.current) {
       const { x, y } = position.current;
@@ -216,18 +219,24 @@ function useDrag(path: string) {
 
   // Starts in the middle of the right half, where it covers no text.
   useLayoutEffect(() => {
-    const { x, y } = measureRoom();
+    const { offsetWidth = 0, offsetHeight = 0 } = windowRef.current ?? {};
     const width = document.documentElement.clientWidth;
-    if (width < 720) moveTo(x / 2, 80);
-    else moveTo(x - width / 4 + (width - x) / 2, y / 2);
+    const room = width - offsetWidth;
+    if (width < 720) moveTo(room / 2, 80);
+    else {
+      moveTo(
+        Math.min(room, width * 0.75 - offsetWidth / 2),
+        Math.max(0, window.innerHeight - offsetHeight) / 2,
+      );
+    }
   }, []);
 
-  // The other page can have a scrollbar, which leaves less room.
+  // Keeps the bar in reach when the page gets smaller, also by a scrollbar.
   useLayoutEffect(() => {
-    const keepInside = () => moveTo(position.current.x, position.current.y);
-    keepInside();
-    addEventListener("resize", keepInside);
-    return () => removeEventListener("resize", keepInside);
+    const keepInReach = () => moveTo(position.current.x, position.current.y);
+    keepInReach();
+    addEventListener("resize", keepInReach);
+    return () => removeEventListener("resize", keepInReach);
   }, [path]);
 
   const release = () => {
@@ -246,13 +255,13 @@ function useDrag(path: string) {
         grip.current = {
           x: event.clientX - position.current.x,
           y: event.clientY - position.current.y,
-          room: measureRoom(),
+          limits: measureLimits(),
         };
       },
       onPointerMove(event: PointerEvent<HTMLElement>) {
         if (!grip.current) return;
-        const { x, y, room } = grip.current;
-        moveTo(event.clientX - x, event.clientY - y, room);
+        const { x, y, limits } = grip.current;
+        moveTo(event.clientX - x, event.clientY - y, limits);
       },
       onPointerUp: release,
       onPointerCancel: release,
