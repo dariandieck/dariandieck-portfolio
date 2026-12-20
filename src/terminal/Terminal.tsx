@@ -9,7 +9,7 @@ import {
 } from "react";
 import { pageTransition } from "../lib/pageTransition";
 import type { Theme } from "../lib/useTheme";
-import { complete, greeting, prompt, run, title } from "./shell";
+import { complete, greeting, run, userAndHost } from "./shell";
 import "./Terminal.css";
 
 type Props = {
@@ -21,7 +21,8 @@ type Props = {
   close: () => void;
 };
 
-type Entry = { prompt?: string; text: string };
+// A typed command has the directory it was typed in, output has none.
+type Entry = { cwd?: string; text: string };
 
 // When the lines of the greeting appear after opening, in milliseconds. The
 // prompt comes with the last one.
@@ -87,7 +88,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
     if (result.exit) return close();
     if (result.clear) return setEntries([]);
     print(
-      { prompt: prompt(path), text: input },
+      { cwd: path, text: input },
       ...(result.output ?? []).map((text) => ({ text })),
     );
     if (result.theme) setTheme(result.theme);
@@ -115,7 +116,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
       setInput(completed.input);
       if (completed.input === input && completed.options.length > 0) {
         print(
-          { prompt: prompt(path), text: input },
+          { cwd: path, text: input },
           { text: completed.options.join("  ") },
         );
       }
@@ -125,7 +126,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
     else if (key === "Escape") close();
     else if (ctrlKey && key === "l") setEntries([]);
     else if (ctrlKey && key === "c" && !getSelection()?.toString()) {
-      print({ prompt: prompt(path), text: `${input}^C` });
+      print({ cwd: path, text: `${input}^C` });
       setInput("");
       setRecalled(history.length);
     } else return;
@@ -140,7 +141,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
       ref={windowRef}
     >
       <header className="terminal-bar" {...dragHandlers}>
-        <span>{ready && title(path)}</span>
+        <span>{ready && `${userAndHost}: ${path}`}</span>
         <button type="button" aria-label="Close terminal" onClick={close}>
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="M3 3L13 13M13 3L3 13" />
@@ -158,19 +159,25 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
         <div role="log">
           {(ready ? entries : entries.slice(0, started)).map((entry, i) => (
             <div className="terminal-line" key={i}>
-              {entry.prompt && <b>{entry.prompt} </b>}
+              {entry.cwd && (
+                <>
+                  <Prompt path={entry.cwd} />{" "}
+                </>
+              )}
               {/^https?:\/\/\S+$/.test(entry.text) ? (
                 <a href={entry.text} target="_blank" rel="noreferrer">
                   {entry.text}
                 </a>
-              ) : (
+              ) : entry.cwd ? (
                 entry.text
+              ) : (
+                <Output text={entry.text} />
               )}
             </div>
           ))}
         </div>
         <label className="terminal-input">
-          {ready && <b>{prompt(path)}</b>}
+          {ready && <Prompt path={path} />}
           <span className="terminal-typing">
             <input
               ref={inputRef}
@@ -197,6 +204,29 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
         </label>
       </div>
     </section>
+  );
+}
+
+// visitor@dariandieck:/portfolio$, with the same colors as bash on Ubuntu.
+function Prompt({ path }: { path: string }) {
+  return (
+    <b>
+      <span className="terminal-user">{userAndHost}</span>:
+      <span className="terminal-path">{path}</span>$
+    </b>
+  );
+}
+
+// Directories, like portfolio/, have the color of the path.
+function Output({ text }: { text: string }) {
+  return text.split(/(\S+\/)(?=\s|$)/).map((part, i) =>
+    i % 2 === 1 ? (
+      <span className="terminal-path" key={i}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
   );
 }
 
