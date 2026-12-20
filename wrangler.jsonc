@@ -5,7 +5,7 @@
   "compatibility_date": "2026-12-19",
   "assets": {
     "directory": "./dist",
-    // Serves index.html for /portfolio, see src/App.tsx.
-    "not_found_handling": "single-page-application"
+    // Sends 404.html with status 404, see vite.config.ts.
+    "not_found_handling": "404-page"
   }
 }
