@@ -6,8 +6,7 @@ const USER = "visitor";
 const HOST = "dariandieck";
 
 // Looks like bash on Linux, but is none.
-export const title = (path: string) => `${USER}@${HOST}: ${path}`;
-export const prompt = (path: string) => `${USER}@${HOST}:${path}$`;
+export const userAndHost = `${USER}@${HOST}`;
 export const greeting = [
   `build ${__COMMIT_HASH__}`,
   "Type help to see what you can do.",
@@ -43,8 +42,6 @@ const commands: Record<string, Command> = {
         ...Object.entries(commands)
           .filter(([, command]) => command.help)
           .map(([name, command]) => `${name.padEnd(9)}${command.help}`),
-        "",
-        "Tab completes, arrow up brings back old commands.",
       ),
   },
   ls: {
@@ -70,7 +67,7 @@ const commands: Record<string, Command> = {
     },
   },
   cd: {
-    help: "go to a page, for example: cd portfolio",
+    help: "navigate the website, for example: cd portfolio",
     run: ([target = "/"], { cwd }) => {
       const found = find(cwd, target);
       if (!found) return say(`bash: cd: ${target}: No such file or directory`);
@@ -114,11 +111,11 @@ const commands: Record<string, Command> = {
     },
   },
   git: {
-    help: "look at the history of this site: git log",
+    help: "explore the repo of this website: log, branch, show...",
     subcommands: gitCommands,
     run: (args) => say(...git(args)),
   },
-  whoami: { help: "find out who you are", run: () => say(USER) },
+  whoami: { help: "find out who you are", run: () => say(`${USER} (a special one)`) },
   tree: {
     help: "show everything as a tree",
     run: (_, { cwd }) => say(".", ...branches(cwd)),
@@ -139,7 +136,7 @@ const commands: Record<string, Command> = {
   neofetch: {
     run: (_, { theme }) =>
       say(
-        `${USER}@${HOST}`,
+        userAndHost,
         "-------------------",
         `Build:  ${__COMMIT_HASH__}`,
         "OS:     DarianOS",
