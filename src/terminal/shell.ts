@@ -70,7 +70,7 @@ const commands: Record<string, Command> = {
     },
   },
   cd: {
-    help: "go to a page, for example: cd portfolio",
+    help: "navigate the website, for example: cd portfolio",
     run: ([target = "/"], { cwd }) => {
       const found = find(cwd, target);
       if (!found) return say(`bash: cd: ${target}: No such file or directory`);
@@ -114,11 +114,11 @@ const commands: Record<string, Command> = {
     },
   },
   git: {
-    help: "look at the history of this site: git log",
+    help: "explore the repo of this website: log, branch, show...",
     subcommands: gitCommands,
     run: (args) => say(...git(args)),
   },
-  whoami: { help: "find out who you are", run: () => say(USER) },
+  whoami: { help: "find out who you are", run: () => say(`${USER} (a special one)`) },
   tree: {
     help: "show everything as a tree",
     run: (_, { cwd }) => say(".", ...branches(cwd)),

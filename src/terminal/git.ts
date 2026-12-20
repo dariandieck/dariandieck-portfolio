@@ -41,7 +41,7 @@ const commands: Record<string, GitCommand> = {
   },
   status: () => ["On branch main", "nothing to commit, working tree clean"],
   diff: () => [],
-  blame: () => ["It was Darian. It is always Darian."],
+  blame: () => ["It was Darian. It is always Darian (or maybe Claude too?)."],
   remote: () => ["origin (private for now)"],
   pull: () => ["Already up to date."],
   clone: () => ["fatal: this repository is private for now"],
