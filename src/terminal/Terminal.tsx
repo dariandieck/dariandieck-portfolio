@@ -25,7 +25,7 @@ type Entry = { cwd?: string; text: string };
 
 // When the lines of the greeting appear after opening, in milliseconds. The
 // prompt comes with the last one.
-const START = [350, 600, 900];
+const START = [350, 600, 1500];
 
 export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
   const [entries, setEntries] = useState<Entry[]>(() =>

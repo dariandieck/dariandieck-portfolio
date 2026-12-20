@@ -6,7 +6,7 @@
   left: 0;
   z-index: 2; /* Stays above the page transition. */
   box-sizing: border-box;
-  width: min(36rem, 100vw - 2rem);
+  width: min(39rem, 100vw - 2rem);
   height: min(22rem, 60svh);
   max-width: 100vw;
   max-height: 100svh;
