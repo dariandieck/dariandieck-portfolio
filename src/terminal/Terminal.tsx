@@ -23,10 +23,19 @@ type Props = {
 
 type Entry = { prompt?: string; text: string };
 
+// When the lines of the greeting appear after opening, in milliseconds. The
+// prompt comes with the last one.
+const START = [350, 600, 900];
+
 export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
   const [entries, setEntries] = useState<Entry[]>(() =>
     greeting.map((text) => ({ text })),
   );
+  // How many lines of the greeting are there already.
+  const [started, setStarted] = useState(() =>
+    matchMedia("(prefers-reduced-motion: reduce)").matches ? START.length : 0,
+  );
+  const ready = started >= START.length;
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   // Position in the history, history.length is the new line.
@@ -43,6 +52,14 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
     inputRef.current?.focus({ preventScroll: true });
     return () => previous?.focus({ preventScroll: true });
   }, []);
+
+  useEffect(() => {
+    if (ready) return;
+    const timers = START.map((delay, i) =>
+      setTimeout(() => setStarted((old) => Math.max(old, i + 1)), delay),
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [ready]);
 
   useLayoutEffect(() => {
     outputRef.current?.scrollTo(0, outputRef.current.scrollHeight);
@@ -91,6 +108,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     const { key, ctrlKey } = event;
+    setStarted(START.length); // Nobody has to wait for the animation.
     // With an empty line Tab moves on as usual, so the keyboard is not trapped.
     if (key === "Tab" && !event.shiftKey && input !== "") {
       const completed = complete(input, path);
@@ -122,7 +140,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
       ref={windowRef}
     >
       <header className="terminal-bar" {...dragHandlers}>
-        <span>{title(path)}</span>
+        <span>{ready && title(path)}</span>
         <button type="button" aria-label="Close terminal" onClick={close}>
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="M3 3L13 13M13 3L3 13" />
@@ -138,7 +156,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
         }}
       >
         <div role="log">
-          {entries.map((entry, i) => (
+          {(ready ? entries : entries.slice(0, started)).map((entry, i) => (
             <div className="terminal-line" key={i}>
               {entry.prompt && <b>{entry.prompt} </b>}
               {/^https?:\/\/\S+$/.test(entry.text) ? (
@@ -152,7 +170,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
           ))}
         </div>
         <label className="terminal-input">
-          <b>{prompt(path)}</b>
+          {ready && <b>{prompt(path)}</b>}
           <span className="terminal-typing">
             <input
               ref={inputRef}
