@@ -1,14 +1,14 @@
-/* Sits in a corner that is cut out of the picture next to it. */
+/* No background of its own, so no square shows up while the theme changes. */
 .theme-toggle {
   position: absolute;
   top: 0;
   right: 0;
   padding: 1.5rem;
   border: 0;
-  background: var(--background);
+  background: none;
   color: var(--text);
   cursor: pointer;
-  transition: background-color 0.4s;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .theme-toggle:focus-visible {

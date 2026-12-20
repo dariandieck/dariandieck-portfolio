@@ -28,6 +28,16 @@
 }
 
 .picture {
+  /* Cuts out the corner for the theme switch, which is 5rem wide and high. */
+  --corner: calc(5rem - var(--frame));
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--corner)) 0,
+    calc(100% - var(--corner)) var(--corner),
+    100% var(--corner),
+    100% 100%,
+    0 100%
+  );
   background: var(--surface);
   transition: background-color 0.4s;
 }
@@ -40,5 +50,9 @@
 
   .intro {
     padding: 5rem 1rem 2rem;
+  }
+
+  .picture {
+    clip-path: none;
   }
 }
