@@ -12,10 +12,13 @@ export type Project = {
   collaborators: string[];
   createdAt: string;
   updatedAt: string;
+  // Position on the page, lowest first. Not from GitHub, so never overwritten.
+  order: number;
   include: boolean;
 };
 
 const all: Project[] = data;
 
-// In the order of projects.json.
-export const projects = all.filter((project) => project.include);
+export const projects = all
+  .filter((project) => project.include)
+  .sort((a, b) => a.order - b.order);

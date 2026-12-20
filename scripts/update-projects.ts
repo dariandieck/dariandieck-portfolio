@@ -30,15 +30,17 @@ type ApiRepo = {
   archived: boolean;
 };
 
+// "order" is my own choice and does not come from GitHub.
+type GitHubProject = Omit<Project, "order">;
+
 const fetched = await fetchProjects();
-const config = read(CONFIG);
-const lastFetch = read(LAST_FETCH);
+const config = read<Project>(CONFIG);
+const lastFetch = read<GitHubProject>(LAST_FETCH);
 
 const log: string[] = [];
-const find = (projects: Project[], repo: string) =>
+const find = <T extends GitHubProject>(projects: T[], repo: string) =>
   projects.find((project) => project.repo === repo);
 
-// Keeps the order of the config, which is the order on the page.
 const updated = config.map((project) => {
   const fresh = find(fetched, project.repo);
   if (!fresh) {
@@ -47,12 +49,20 @@ const updated = config.map((project) => {
   }
   return merge(project, fresh, find(lastFetch, project.repo));
 });
-const added = fetched.filter((project) => !find(config, project.repo));
-for (const project of added) {
-  log.push(`+ ${project.repo}: new, include: ${project.include}`);
+
+// New projects go to the end.
+let lastOrder = Math.max(0, ...updated.map((project) => project.order));
+for (const fresh of fetched) {
+  if (find(config, fresh.repo)) continue;
+  const { include, ...fields } = fresh;
+  updated.push({ ...fields, order: ++lastOrder, include });
+  log.push(`+ ${fresh.repo}: new, order: ${lastOrder}, include: ${include}`);
 }
 
-write(CONFIG, [...updated, ...added]);
+write(
+  CONFIG,
+  updated.sort((a, b) => a.order - b.order),
+);
 // Repos that are gone stay remembered, in case they come back.
 write(LAST_FETCH, [
   ...fetched,
@@ -60,12 +70,16 @@ write(LAST_FETCH, [
 ]);
 console.log(log.join("\n") || "Nothing changed.");
 
-function merge(current: Project, fresh: Project, last?: Project): Project {
-  // Fields I added myself stay, "include" stays last.
+function merge(
+  current: Project,
+  fresh: GitHubProject,
+  last?: GitHubProject,
+): Project {
+  // Fields that are not from GitHub stay, "include" stays last.
   const { include: _, ...fields } = { ...fresh, ...current };
   const merged: Record<string, unknown> = { ...fields, include: undefined };
 
-  for (const key of Object.keys(fresh) as (keyof Project)[]) {
+  for (const key of Object.keys(fresh) as (keyof GitHubProject)[]) {
     const missing = !(key in current);
     const edited = !missing && (!last || !same(current[key], last[key]));
     merged[key] = edited ? current[key] : fresh[key];
@@ -83,15 +97,15 @@ function same(a: unknown, b: unknown) {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
-function read(file: URL): Project[] {
+function read<T>(file: URL): T[] {
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : [];
 }
 
-function write(file: URL, projects: Project[]) {
+function write(file: URL, projects: GitHubProject[]) {
   writeFileSync(file, `${JSON.stringify(projects, null, 2)}\n`);
 }
 
-async function fetchProjects(): Promise<Project[]> {
+async function fetchProjects(): Promise<GitHubProject[]> {
   const [own, ...collaborations] = await Promise.all([
     get<ApiRepo[]>(`/users/${USER}/repos?per_page=100`),
     ...COLLABORATIONS.map((repo) => get<ApiRepo>(`/repos/${repo}`)),
