@@ -235,6 +235,10 @@ const GRIP = 64;
 
 type Limits = { left: number; right: number; bottom: number };
 
+// Between two pixels of the screen the text would be blurred and pale.
+const snap = (value: number) =>
+  Math.round(value * devicePixelRatio) / devicePixelRatio;
+
 // Lets the window be dragged by its bar, also past the edges. Moves the element
 // directly: going through React would render the whole output again for
 // every step of the mouse.
@@ -256,8 +260,8 @@ function useDrag(path: string) {
 
   function moveTo(x: number, y: number, limits = measureLimits()) {
     position.current = {
-      x: Math.max(limits.left, Math.min(limits.right, x)),
-      y: Math.max(0, Math.min(limits.bottom, y)),
+      x: snap(Math.max(limits.left, Math.min(limits.right, x))),
+      y: snap(Math.max(0, Math.min(limits.bottom, y))),
     };
     if (windowRef.current) {
       const { x, y } = position.current;
