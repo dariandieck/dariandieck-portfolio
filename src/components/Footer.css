@@ -2,25 +2,11 @@
   padding: 1rem 1rem 1.25rem;
   display: flex;
   justify-content: center;
+  gap: 1.5rem;
   font-size: 0.875rem;
 }
 
-/* The area around a link in which the pointer lights it up. The inner sides meet
-   in the middle, so each half belongs to the nearer link. The negative margin
-   keeps the footer as high as without it. */
-.footer-zone {
-  margin: -0.5rem 0;
-  padding: 0.5rem 0.75rem;
-}
-
-.footer-zone:first-child {
-  padding-left: 3rem;
-}
-
-.footer-zone:last-child {
-  padding-right: 3rem;
-}
-
+/* Faint until the pointer comes near, see Footer.tsx. */
 .site-footer a {
   color: var(--muted);
   text-decoration: none;
@@ -28,7 +14,7 @@
   transition: color 0.25s;
 }
 
-.footer-zone:hover a,
+.site-footer a.near,
 .site-footer a:focus-visible {
   color: var(--text);
 }
