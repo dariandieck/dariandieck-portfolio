@@ -1,0 +1,216 @@
+[
+  {
+    "repo": "dariandieck/time-capsule",
+    "name": "time-capsule",
+    "description": "time-capsule wip",
+    "technologies": [
+      "TypeScript",
+      "HTML"
+    ],
+    "keywords": [],
+    "website": "https://time-capsule.dariandieck.com",
+    "sourceCode": "https://github.com/dariandieck/time-capsule",
+    "collaborators": [],
+    "createdAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "order": 1,
+    "include": false
+  },
+  {
+    "repo": "dariandieck/RustyTouchDeck",
+    "name": "RustyTouchDeck",
+    "description": "Turn an old phone or tablet into a stream deck for your Windows PC. Light weight Rust server and React Web UI.",
+    "technologies": [
+      "Rust",
+      "React"
+    ],
+    "keywords": [
+      "pwa",
+      "remote-control",
+      "streamdeck"
+    ],
+    "website": "",
+    "sourceCode": "https://github.com/dariandieck/RustyTouchDeck",
+    "collaborators": [],
+    "createdAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "order": 2,
+    "include": true
+  },
+  {
+    "repo": "F1nnSBK/hyperxiv",
+    "name": "hyperxiv",
+    "description": "Does AI research on arXiv lead or follow Gartner Hype Cycles? Code, curated data, and analysis for an NLP seminar project at DHBW Ravensburg.",
+    "technologies": [
+      "Python",
+      "Jupyter Notebook",
+      "HTML"
+    ],
+    "keywords": [
+      "arxiv",
+      "machine-learning",
+      "natural-language-processing"
+    ],
+    "website": "",
+    "sourceCode": "https://github.com/F1nnSBK/hyperxiv",
+    "collaborators": [
+      "F1nnSBK"
+    ],
+    "createdAt": "2026-12-16",
+    "updatedAt": "2026-12-18",
+    "order": 4,
+    "include": true
+  },
+  {
+    "repo": "dariandieck/ml-shuffling-regularization",
+    "name": "ml-shuffling-regularization",
+    "description": "Does shuffling the training data help generalize a neural network? A small, deterministic PyTorch experiment: MLP, 5 shuffling variants, MNIST & Fashion-MNIST, 20 paired seeds each.",
+    "technologies": [
+      "Python",
+      "Jupyter Notebook"
+    ],
+    "keywords": [
+      "experiment",
+      "machine-learning",
+      "mlp",
+      "mnist",
+      "pytorch"
+    ],
+    "website": "",
+    "sourceCode": "https://github.com/dariandieck/ml-shuffling-regularization",
+    "collaborators": [],
+    "createdAt": "2026-10-29",
+    "updatedAt": "2026-11-30",
+    "order": 3,
+    "include": true
+  },
+  {
+    "repo": "dariandieck/PyQuartet",
+    "name": "PyQuartet",
+    "description": "A Top Trumps style card game about the Python libraries behind machine learning.",
+    "technologies": [
+      "TypeScript",
+      "CSS",
+      "HTML"
+    ],
+    "keywords": [
+      "educational-game",
+      "machine-learning",
+      "multiplayer",
+      "python-library",
+      "top-trumps"
+    ],
+    "website": "https://pyquartet.dariandieck.com/",
+    "sourceCode": "https://github.com/dariandieck/PyQuartet",
+    "collaborators": [],
+    "createdAt": "2026-11-18",
+    "updatedAt": "2026-11-27",
+    "order": 5,
+    "include": true
+  },
+  {
+    "repo": "dariandieck/LectureMaterial",
+    "name": "LectureMaterial",
+    "description": "",
+    "technologies": [
+      "TeX",
+      "Jupyter Notebook",
+      "Shell"
+    ],
+    "keywords": [],
+    "website": "",
+    "sourceCode": "https://github.com/dariandieck/LectureMaterial",
+    "collaborators": [],
+    "createdAt": "2026-11-20",
+    "updatedAt": "2026-11-22",
+    "order": 6,
+    "include": false
+  },
+  {
+    "repo": "dariandieck/AsiaHorse-Umbra-ARGB-Hub-SignalRGB-Plugin",
+    "name": "AsiaHorse-Umbra-ARGB-Hub-SignalRGB-Plugin",
+    "description": "SignalRGB plugin for the AsiaHorse Umbra ARGB Hub. Enables independent per-port RGB control by reverse-engineering the FE05 HID protocol via Wireshark & USBPcap.",
+    "technologies": [
+      "JavaScript"
+    ],
+    "keywords": [],
+    "website": "",
+    "sourceCode": "https://github.com/dariandieck/AsiaHorse-Umbra-ARGB-Hub-SignalRGB-Plugin",
+    "collaborators": [],
+    "createdAt": "2026-11-11",
+    "updatedAt": "2026-11-11",
+    "order": 7,
+    "include": false
+  },
+  {
+    "repo": "dariandieck/LatexVorlage_DHBW_RV_FakultaetWirtschaft",
+    "name": "LatexVorlage_DHBW_RV_FakultaetWirtschaft",
+    "description": "",
+    "technologies": [
+      "TeX",
+      "LOLCODE"
+    ],
+    "keywords": [],
+    "website": "",
+    "sourceCode": "https://github.com/dariandieck/LatexVorlage_DHBW_RV_FakultaetWirtschaft",
+    "collaborators": [],
+    "createdAt": "2026-07-03",
+    "updatedAt": "2026-07-03",
+    "order": 8,
+    "include": false
+  },
+  {
+    "repo": "dariandieck/java-docs",
+    "name": "java-docs",
+    "description": "The java lecture notes represented as code. Everything as Code ❤️",
+    "technologies": [
+      "TypeScript",
+      "CSS",
+      "Shell"
+    ],
+    "keywords": [],
+    "website": "",
+    "sourceCode": "https://github.com/dariandieck/java-docs",
+    "collaborators": [],
+    "createdAt": "2026-05-11",
+    "updatedAt": "2026-05-12",
+    "order": 9,
+    "include": false
+  },
+  {
+    "repo": "dariandieck/habit-calendar-frontend",
+    "name": "habit-calendar-frontend",
+    "description": "This is a little project for my girlfriend",
+    "technologies": [
+      "TypeScript",
+      "CSS",
+      "HTML"
+    ],
+    "keywords": [],
+    "website": "",
+    "sourceCode": "https://github.com/dariandieck/habit-calendar-frontend",
+    "collaborators": [],
+    "createdAt": "2026-01-02",
+    "updatedAt": "2026-03-04",
+    "order": 10,
+    "include": false
+  },
+  {
+    "repo": "dariandieck/habit-calendar-backend",
+    "name": "habit-calendar-backend",
+    "description": "little project for my girlfriend to keep good habits and avoid bad habits",
+    "technologies": [
+      "Python",
+      "Dockerfile",
+      "Shell"
+    ],
+    "keywords": [],
+    "website": "",
+    "sourceCode": "https://github.com/dariandieck/habit-calendar-backend",
+    "collaborators": [],
+    "createdAt": "2026-01-01",
+    "updatedAt": "2026-03-03",
+    "order": 11,
+    "include": false
+  }
+]

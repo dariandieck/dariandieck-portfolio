@@ -1,0 +1,82 @@
+/* Sits in a corner that is cut out of the picture next to it. */
+.theme-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 1.5rem;
+  border: 0;
+  background: var(--background);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 0.4s;
+}
+
+.theme-toggle:focus-visible {
+  outline-offset: -0.75rem;
+}
+
+.theme-toggle svg {
+  width: 2rem;
+  height: 2rem;
+  display: block;
+  overflow: visible;
+  fill: currentColor;
+  transition: rotate 0.5s;
+}
+
+.theme-toggle:hover svg {
+  rotate: 20deg;
+}
+
+.disc,
+.star {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.disc,
+.shadow {
+  transition: transform 0.6s cubic-bezier(0.5, 0, 0.2, 1.2);
+}
+
+.shadow {
+  transform: translate(14px, -14px);
+}
+
+.rays {
+  transform-origin: 16px 16px;
+  transition: transform 0.6s;
+}
+
+.rays line {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 0.3s;
+}
+
+.star {
+  transform: scale(0) rotate(-90deg);
+  transition: transform 0.5s;
+}
+
+[data-theme="dark"] .disc {
+  transform: scale(1.75);
+}
+
+[data-theme="dark"] .shadow {
+  transform: none;
+}
+
+[data-theme="dark"] .rays {
+  transform: rotate(-90deg);
+}
+
+[data-theme="dark"] .rays line {
+  stroke-dashoffset: -1;
+}
+
+[data-theme="dark"] .star {
+  transform: none;
+  transition-delay: 0.25s;
+}

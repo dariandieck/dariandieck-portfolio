@@ -1,0 +1,31 @@
+.portfolio-button {
+  margin-top: 1.25rem;
+  padding: 0.8rem 1.8rem;
+  display: inline-block;
+  border: 2px solid var(--text);
+  background: var(--text);
+  color: var(--background);
+  font-size: 1.125rem;
+  text-decoration: none;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    scale 0.15s;
+}
+
+.portfolio-button:hover {
+  background: transparent;
+  color: var(--text);
+}
+
+.portfolio-button:active {
+  scale: 0.94;
+}
+
+/* Covers the page while it changes, see pageTransition.ts. */
+.page-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: var(--text);
+}

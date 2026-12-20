@@ -1,21 +1,32 @@
-// Replaced at build time, see vite.config.ts.
-declare const __COMMIT_HASH__: string;
+import { useEffect, useState } from "react";
+import { ThemeToggle } from "./components/ThemeToggle";
+import { Home } from "./pages/Home";
+import { Portfolio } from "./pages/Portfolio";
 
 export function App() {
+  const [path, setPath] = useState(location.pathname);
+
+  // The browser's back and forward buttons.
+  useEffect(() => {
+    const update = () => setPath(location.pathname);
+    addEventListener("popstate", update);
+    return () => removeEventListener("popstate", update);
+  }, []);
+
+  function navigate(to: string) {
+    history.pushState(null, "", to);
+    setPath(to);
+    scrollTo(0, 0);
+  }
+
   return (
-    <main>
-      <header>
-        <h1>Welcome.</h1>
-        <p>{__COMMIT_HASH__}</p>
-      </header>
-      <p className="project">
-        Take a look at RustyTouchDeck:{" "}
-        <a href="https://github.com/dariandieck/RustyTouchDeck">
-          https://github.com/dariandieck/
-          <wbr />
-          RustyTouchDeck
-        </a>
-      </p>
-    </main>
+    <>
+      <ThemeToggle />
+      {path.replace(/\/$/, "") === "/portfolio" ? (
+        <Portfolio />
+      ) : (
+        <Home navigate={navigate} />
+      )}
+    </>
   );
 }

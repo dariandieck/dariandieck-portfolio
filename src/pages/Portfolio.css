@@ -1,0 +1,15 @@
+.portfolio {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: clamp(5rem, 12vw, 9rem) clamp(1.25rem, 6vw, 5rem) 4rem;
+}
+
+.portfolio h1 {
+  font-size: clamp(3rem, 5vw, 5rem);
+}
+
+.portfolio ul {
+  margin: clamp(2.5rem, 6vw, 5rem) 0 0;
+  padding: 0;
+  list-style: none;
+}

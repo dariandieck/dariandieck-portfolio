@@ -3,5 +3,9 @@
   // Must match the Worker name in the Cloudflare dashboard, otherwise the build fails.
   "name": "dariandieck-portfolio",
   "compatibility_date": "2026-12-19",
-  "assets": { "directory": "./dist" }
+  "assets": {
+    "directory": "./dist",
+    // Serves index.html for /portfolio, see src/App.tsx.
+    "not_found_handling": "single-page-application"
+  }
 }

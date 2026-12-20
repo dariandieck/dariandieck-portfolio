@@ -1,40 +1,54 @@
 @import "@fontsource/instrument-serif/latin-400.css";
-@import "@fontsource/instrument-serif/latin-400-italic.css";
+@import "@fontsource/raleway/latin-300.css";
+@import "@fontsource/raleway/latin-400.css";
+
+:root {
+  color-scheme: light;
+  --background: #fff;
+  --surface: #f0f0f0;
+  --text: #000;
+  --muted: #666;
+  --line: #ccc;
+  --frame: 1rem;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0c0c0c;
+  --surface: #181818;
+  --text: #fff;
+  --muted: #a0a0a0;
+  --line: #333;
+}
 
 body {
   margin: 0;
-  font-family: "Instrument Serif", serif;
+  background: var(--background);
+  color: var(--text);
+  font-family: "Raleway", sans-serif;
+  line-height: 1.4;
+  transition: background-color 0.4s;
 }
 
-main {
-  box-sizing: border-box;
-  min-height: 100dvh;
-  padding: 0 1rem;
-  display: grid;
-  grid-template-rows: 3fr 1fr;
-  place-items: center;
-  text-align: center;
+h1,
+p {
+  margin: 0;
 }
 
 h1 {
-  margin: 0;
-  font-size: clamp(3.5rem, 12vw, 8rem);
+  font-family: "Instrument Serif", serif;
   font-weight: 400;
+  line-height: 1;
   letter-spacing: -0.02em;
 }
 
-p {
-  margin: -1rem 0 0;
-  font-size: 1.5rem;
-  color: #767676;
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
 }
 
-.project {
-  margin: 0;
-  font-size: 1.125rem;
-  font-style: italic;
-}
-
-a {
-  color: inherit;
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }
