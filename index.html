@@ -4,7 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Darian Dieck</title>
-    <meta name="description" content="Projects by Darian Dieck: web apps, tools and machine learning experiments." />
+    <meta name="description" content="Darian Dieck, dual study program at DHBW Ravensburg." />
+    <script>
+      // Runs before the first paint, so the page never flashes in the wrong theme.
+      let theme;
+      try {
+        theme = localStorage.getItem("theme");
+      } catch {}
+      theme ??= matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = theme;
+    </script>
     <link rel="stylesheet" href="/src/index.css" />
   </head>
   <body>

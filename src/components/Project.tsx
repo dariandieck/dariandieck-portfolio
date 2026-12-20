@@ -1,4 +1,5 @@
 import type { Repo } from "../lib/github.ts";
+import "./Project.css";
 
 const monthFormat = new Intl.DateTimeFormat("en", {
   month: "long",
@@ -8,9 +9,9 @@ const monthFormat = new Intl.DateTimeFormat("en", {
 
 export function Project({ repo }: { repo: Repo }) {
   return (
-    <li>
+    <li className="project">
       <h3>{repo.name}</h3>
-      <div className="details">
+      <div>
         {repo.description && <p>{repo.description}</p>}
         {repo.collaborator && <p>Together with {repo.collaborator}.</p>}
         <p className="meta">
