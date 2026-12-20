@@ -1,0 +1,27 @@
+/* Mirrors the theme switch in the other corner. */
+.back-arrow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 1.5rem;
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.back-arrow:focus-visible {
+  outline-offset: -0.75rem;
+}
+
+.back-arrow svg {
+  width: 2rem;
+  height: 2rem;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  transition: translate 0.25s;
+}
+
+.back-arrow:hover svg {
+  translate: -0.3rem 0;
+}

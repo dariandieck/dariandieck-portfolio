@@ -23,7 +23,7 @@ export function App() {
     <>
       <ThemeToggle />
       {path.replace(/\/$/, "") === "/portfolio" ? (
-        <Portfolio />
+        <Portfolio navigate={navigate} />
       ) : (
         <Home navigate={navigate} />
       )}
