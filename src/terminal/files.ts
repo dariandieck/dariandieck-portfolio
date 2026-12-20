@@ -2,26 +2,47 @@ import { projects, type Project } from "../data/projects.ts";
 
 // The file system of the terminal. Directories are the pages of this site and
 // have the same path as in the URL.
-export type Node =
+export type Node = { modified: string } & (
   | { type: "directory"; children: string[] }
-  | { type: "file"; content: string[]; url?: string };
+  | { type: "file"; content: string[]; url?: string }
+);
 
 const fileName = (project: Project) => project.name.replace(/\s+/g, "-");
 
+const lastUpdate = projects
+  .map((project) => project.updatedAt)
+  .reduce((a, b) => (a > b ? a : b), "2026-12-20");
+
 const nodes = new Map<string, Node>([
-  ["/", { type: "directory", children: ["about.txt", "portfolio"] }],
+  [
+    "/",
+    {
+      type: "directory",
+      modified: lastUpdate,
+      children: ["about.txt", "portfolio"],
+    },
+  ],
   [
     "/about.txt",
     {
       type: "file",
+      modified: "2026-12-20",
       content: ["Darian Dieck", "Dual study program @ DHBW Ravensburg"],
     },
   ],
-  ["/portfolio", { type: "directory", children: projects.map(fileName) }],
+  [
+    "/portfolio",
+    {
+      type: "directory",
+      modified: lastUpdate,
+      children: projects.map(fileName),
+    },
+  ],
   ...projects.map((project): [string, Node] => [
     `/portfolio/${fileName(project)}`,
     {
       type: "file",
+      modified: project.updatedAt,
       url: project.website || project.sourceCode,
       content: [
         project.description,
@@ -51,12 +72,17 @@ export function find(cwd: string, input: string) {
   }
 }
 
-// The names in a directory, directories with a slash at the end.
-export function list(path: string) {
+export function children(path: string) {
   const node = nodes.get(path);
   if (node?.type !== "directory") return [];
   return node.children.map((name) => {
-    const child = nodes.get(`${path === "/" ? "" : path}/${name}`);
-    return child?.type === "directory" ? `${name}/` : name;
+    const childPath = `${path === "/" ? "" : path}/${name}`;
+    return { name, path: childPath, node: nodes.get(childPath)! };
   });
 }
+
+// The names in a directory, directories with a slash at the end.
+export const list = (path: string) =>
+  children(path).map(({ name, node }) =>
+    node.type === "directory" ? `${name}/` : name,
+  );

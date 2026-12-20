@@ -9,7 +9,7 @@ import {
 } from "react";
 import { pageTransition } from "../lib/pageTransition";
 import type { Theme } from "../lib/useTheme";
-import { complete, run } from "./shell";
+import { complete, greeting, prompt, run, title } from "./shell";
 import "./Terminal.css";
 
 type Props = {
@@ -23,16 +23,15 @@ type Props = {
 
 type Entry = { prompt?: string; text: string };
 
-const promptFor = (path: string) => `dariandieck.com${path} $`;
-
 export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
-  const [entries, setEntries] = useState<Entry[]>([
-    { text: "Welcome. Type help to see what you can do." },
-  ]);
+  const [entries, setEntries] = useState<Entry[]>(() =>
+    greeting.map((text) => ({ text })),
+  );
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   // Position in the history, history.length is the new line.
   const [recalled, setRecalled] = useState(0);
+  const [caret, setCaret] = useState({ at: 0, scrolled: 0 });
   const busy = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
@@ -49,6 +48,15 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
     outputRef.current?.scrollTo(0, outputRef.current.scrollHeight);
   }, [entries, path]);
 
+  // Follows the real caret, which is hidden behind the block cursor.
+  function updateCaret() {
+    const line = inputRef.current;
+    if (line) {
+      setCaret({ at: line.selectionEnd ?? 0, scrolled: line.scrollLeft });
+    }
+  }
+  useLayoutEffect(updateCaret, [input]);
+
   const print = (...added: Entry[]) => setEntries((old) => [...old, ...added]);
 
   async function submit() {
@@ -62,7 +70,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
     if (result.exit) return close();
     if (result.clear) return setEntries([]);
     print(
-      { prompt: promptFor(path), text: input },
+      { prompt: prompt(path), text: input },
       ...(result.output ?? []).map((text) => ({ text })),
     );
     if (result.theme) setTheme(result.theme);
@@ -89,7 +97,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
       setInput(completed.input);
       if (completed.input === input && completed.options.length > 0) {
         print(
-          { prompt: promptFor(path), text: input },
+          { prompt: prompt(path), text: input },
           { text: completed.options.join("  ") },
         );
       }
@@ -99,7 +107,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
     else if (key === "Escape") close();
     else if (ctrlKey && key === "l") setEntries([]);
     else if (ctrlKey && key === "c" && !getSelection()?.toString()) {
-      print({ prompt: promptFor(path), text: `${input}^C` });
+      print({ prompt: prompt(path), text: `${input}^C` });
       setInput("");
       setRecalled(history.length);
     } else return;
@@ -115,7 +123,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
       style={{ translate: `${position.x}px ${position.y}px` }}
     >
       <header className="terminal-bar" {...dragHandlers}>
-        <span>Terminal</span>
+        <span>{title(path)}</span>
         <button type="button" aria-label="Close terminal" onClick={close}>
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="M3 3L13 13M13 3L3 13" />
@@ -145,19 +153,30 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
           ))}
         </div>
         <label className="terminal-input">
-          <b>{promptFor(path)}</b>
-          <input
-            ref={inputRef}
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            onKeyDown={handleKeyDown}
-            aria-label="Command"
-            autoCapitalize="off"
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-            enterKeyHint="go"
-          />
+          <b>{prompt(path)}</b>
+          <span className="terminal-typing">
+            <input
+              ref={inputRef}
+              value={input}
+              onChange={(event) => setInput(event.target.value)}
+              onKeyDown={handleKeyDown}
+              onSelect={updateCaret}
+              onScroll={updateCaret}
+              aria-label="Command"
+              autoCapitalize="off"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="go"
+            />
+            <span
+              // A new key restarts the blinking, so the cursor stays visible while
+              // typing.
+              key={`${input}:${caret.at}`}
+              className="terminal-cursor"
+              style={{ left: `calc(${caret.at}ch - ${caret.scrolled}px)` }}
+            />
+          </span>
         </label>
       </div>
     </section>
