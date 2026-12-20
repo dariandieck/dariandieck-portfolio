@@ -1,5 +1,6 @@
 import type { Theme } from "../lib/useTheme";
 import { children, find, list, type Node } from "./files";
+import { branchNames, git, gitCommands } from "./git";
 
 const USER = "visitor";
 const HOST = "dariandieck";
@@ -8,9 +9,8 @@ const HOST = "dariandieck";
 export const title = (path: string) => `${USER}@${HOST}: ${path}`;
 export const prompt = (path: string) => `${USER}@${HOST}:${path}$`;
 export const greeting = [
-  `Welcome to DarianOS (build ${__COMMIT_HASH__}, tty1)`,
-  "",
-  " * Type help to see what you can do.",
+  `build ${__COMMIT_HASH__}`,
+  "Type help to see what you can do.",
   "",
 ];
 
@@ -29,6 +29,7 @@ type Result = {
 
 type Command = {
   help?: string; // Commands without help are hidden.
+  subcommands?: string[];
   run: (args: string[], context: Context) => Result;
 };
 
@@ -112,6 +113,11 @@ const commands: Record<string, Command> = {
       return say("usage: theme [light|dark]");
     },
   },
+  git: {
+    help: "look at the history of this site: git log",
+    subcommands: gitCommands,
+    run: (args) => say(...git(args)),
+  },
   whoami: { help: "find out who you are", run: () => say(USER) },
   tree: {
     help: "show everything as a tree",
@@ -186,15 +192,19 @@ export function run(input: string, context: Context): Result {
 export function complete(input: string, cwd: string) {
   const start = input.lastIndexOf(" ") + 1;
   const word = input.slice(start);
-  const isCommand = input.slice(0, start).trim() === "";
+  const before = input.slice(0, start).trim();
+  const isCommand = before === "";
+  const subcommands = before.startsWith("git ")
+    ? branchNames
+    : Object.hasOwn(commands, before)
+      ? commands[before].subcommands
+      : undefined;
 
   const slash = word.lastIndexOf("/") + 1;
   const folder = find(cwd, word.slice(0, slash) || ".");
   const names = isCommand
     ? Object.keys(commands).filter((name) => commands[name].help)
-    : folder
-      ? list(folder.path)
-      : [];
+    : (subcommands ?? (folder ? list(folder.path) : []));
 
   const typed = isCommand ? word : word.slice(slash);
   const options = names.filter((name) =>
@@ -202,14 +212,14 @@ export function complete(input: string, cwd: string) {
   );
   if (options.length === 0) return { input, options };
 
-  const before = input.slice(0, input.length - typed.length);
+  const kept = input.slice(0, input.length - typed.length);
   if (options.length === 1) {
     const end = options[0].endsWith("/") ? "" : " ";
-    return { input: before + options[0] + end, options: [] };
+    return { input: kept + options[0] + end, options: [] };
   }
   const shared = sharedStart(options);
   return {
-    input: before + (shared.length > typed.length ? shared : typed),
+    input: kept + (shared.length > typed.length ? shared : typed),
     options,
   };
 }

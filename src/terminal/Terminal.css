@@ -20,10 +20,10 @@
 }
 
 .terminal-bar {
-  padding-left: 0.75rem;
-  display: flex;
+  /* The same space on both sides of the title keeps it in the middle. */
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
   align-items: center;
-  justify-content: space-between;
   background: var(--surface);
   color: var(--muted);
   cursor: grab;
@@ -36,7 +36,17 @@
   cursor: grabbing;
 }
 
+.terminal-bar span {
+  grid-column: 2;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .terminal-bar button {
+  justify-self: end;
   padding: 0.7rem;
   border: 0;
   background: none;
