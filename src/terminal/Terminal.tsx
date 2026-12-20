@@ -35,7 +35,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
   const busy = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
-  const { windowRef, position, dragHandlers } = useDrag(path);
+  const { windowRef, dragHandlers } = useDrag(path);
 
   // Takes the focus and gives it back when the terminal closes.
   useEffect(() => {
@@ -120,7 +120,6 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
       role="dialog"
       aria-label="Terminal"
       ref={windowRef}
-      style={{ translate: `${position.x}px ${position.y}px` }}
     >
       <header className="terminal-bar" {...dragHandlers}>
         <span>{title(path)}</span>
@@ -183,38 +182,49 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
   );
 }
 
-// Lets the window be dragged by its bar, but never out of the page.
+// Lets the window be dragged by its bar, but never out of the page. Moves the
+// element directly: going through React would render the whole output again for
+// every step of the mouse.
 function useDrag(path: string) {
   const windowRef = useRef<HTMLElement>(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const grip = useRef<{ x: number; y: number } | null>(null);
+  const position = useRef({ x: 0, y: 0 });
+  const grip = useRef<{
+    x: number;
+    y: number;
+    room: { x: number; y: number };
+  } | null>(null);
 
-  function inside(x: number, y: number) {
+  // How far the window can move without leaving the page.
+  function measureRoom() {
     const { offsetWidth = 0, offsetHeight = 0 } = windowRef.current ?? {};
-    const maxX = document.documentElement.clientWidth - offsetWidth;
-    const maxY = window.innerHeight - offsetHeight;
     return {
-      x: Math.max(0, Math.min(maxX, x)),
-      y: Math.max(0, Math.min(maxY, y)),
+      x: document.documentElement.clientWidth - offsetWidth,
+      y: window.innerHeight - offsetHeight,
     };
+  }
+
+  function moveTo(x: number, y: number, room = measureRoom()) {
+    position.current = {
+      x: Math.max(0, Math.min(room.x, x)),
+      y: Math.max(0, Math.min(room.y, y)),
+    };
+    if (windowRef.current) {
+      const { x, y } = position.current;
+      windowRef.current.style.translate = `${x}px ${y}px`;
+    }
   }
 
   // Starts in the middle of the right half, where it covers no text.
   useLayoutEffect(() => {
-    const { offsetWidth = 0, offsetHeight = 0 } = windowRef.current ?? {};
+    const { x, y } = measureRoom();
     const width = document.documentElement.clientWidth;
-    const narrow = width < 720;
-    setPosition(
-      inside(
-        narrow ? (width - offsetWidth) / 2 : width * 0.75 - offsetWidth / 2,
-        narrow ? 80 : (window.innerHeight - offsetHeight) / 2,
-      ),
-    );
+    if (width < 720) moveTo(x / 2, 80);
+    else moveTo(x - width / 4 + (width - x) / 2, y / 2);
   }, []);
 
   // The other page can have a scrollbar, which leaves less room.
-  useEffect(() => {
-    const keepInside = () => setPosition(({ x, y }) => inside(x, y));
+  useLayoutEffect(() => {
+    const keepInside = () => moveTo(position.current.x, position.current.y);
     keepInside();
     addEventListener("resize", keepInside);
     return () => removeEventListener("resize", keepInside);
@@ -226,7 +236,6 @@ function useDrag(path: string) {
 
   return {
     windowRef,
-    position,
     dragHandlers: {
       // Keeps the focus in the input line while dragging.
       onMouseDown: (event: MouseEvent) => event.preventDefault(),
@@ -235,18 +244,15 @@ function useDrag(path: string) {
         if ((event.target as Element).closest("button")) return;
         event.currentTarget.setPointerCapture(event.pointerId);
         grip.current = {
-          x: event.clientX - position.x,
-          y: event.clientY - position.y,
+          x: event.clientX - position.current.x,
+          y: event.clientY - position.current.y,
+          room: measureRoom(),
         };
       },
       onPointerMove(event: PointerEvent<HTMLElement>) {
         if (!grip.current) return;
-        setPosition(
-          inside(
-            event.clientX - grip.current.x,
-            event.clientY - grip.current.y,
-          ),
-        );
+        const { x, y, room } = grip.current;
+        moveTo(event.clientX - x, event.clientY - y, room);
       },
       onPointerUp: release,
       onPointerCancel: release,

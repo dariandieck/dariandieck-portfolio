@@ -16,6 +16,7 @@
   font-weight: 300;
   line-height: 1.5;
   transition: background-color 0.4s;
+  will-change: translate; /* Its own layer, so moving it repaints nothing. */
 }
 
 .terminal-bar {
