@@ -4,6 +4,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1rem 3rem;
+  transition: border-color 0.4s;
 }
 
 .project h2 {
