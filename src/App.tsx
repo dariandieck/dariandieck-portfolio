@@ -1,21 +1,28 @@
+import { Project } from "./components/Project";
+import type { Repo } from "./lib/github.ts";
+
 // Replaced at build time, see vite.config.ts.
 declare const __COMMIT_HASH__: string;
+declare const __REPOS__: Repo[];
 
 export function App() {
   return (
-    <main>
+    <>
       <header>
-        <h1>Welcome.</h1>
-        <p>{__COMMIT_HASH__}</p>
+        <h1>Darian Dieck</h1>
       </header>
-      <p className="project">
-        Take a look at RustyTouchDeck:{" "}
-        <a href="https://github.com/dariandieck/RustyTouchDeck">
-          https://github.com/dariandieck/
-          <wbr />
-          RustyTouchDeck
-        </a>
-      </p>
-    </main>
+      <main>
+        <h2>Projects</h2>
+        <ul>
+          {__REPOS__.map((repo) => (
+            <Project key={repo.url} repo={repo} />
+          ))}
+        </ul>
+      </main>
+      <footer>
+        <a href="https://github.com/dariandieck">github.com/dariandieck</a>
+        <span>Version {__COMMIT_HASH__}</span>
+      </footer>
+    </>
   );
 }

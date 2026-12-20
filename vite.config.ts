@@ -1,7 +1,7 @@
 import { execSync } from "node:child_process";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import { fetchRepos } from "./github.ts";
+import { fetchRepos } from "./src/lib/github.ts";
 
 // Cloudflare Workers Builds provides the SHA; local builds read it from git.
 const commitSha =
