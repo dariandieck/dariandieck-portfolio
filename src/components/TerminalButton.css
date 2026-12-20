@@ -1,0 +1,31 @@
+.terminal-button {
+  box-sizing: border-box;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  /* As wide as the border of the portfolio button and clearly visible, otherwise
+     this button looks smaller although it has the same height. */
+  border: 2px solid var(--muted);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 0.25s,
+    color 0.25s;
+}
+
+.terminal-button:hover {
+  border-color: var(--text);
+  color: var(--text);
+}
+
+.terminal-button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}

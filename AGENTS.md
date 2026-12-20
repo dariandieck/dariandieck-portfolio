@@ -16,4 +16,5 @@
 - Projects come from `src/data/projects.json`. `npm run projects` writes it from the GitHub API and is only run by hand, never in the build.
 - Edit `projects.json` freely: `scripts/projects.github.json` holds the last values from GitHub, and a field that differs from it counts as edited and is never overwritten. Do not edit that file. `order` sets the position on the page, lowest first. To hide a project set `include` to `false`; a deleted entry comes back.
 - Design: split screen, black and white only, no accent color. The theme follows the system until the visitor uses the switch.
+- Terminal (`src/terminal/`): a homemade shell, no real Linux and no library. Its directories are the pages, and the current directory is the URL, so a new page also needs an entry in `files.ts`. Projects come from `projects.json`. The git commands show the history from build time (`scripts/git-history.ts`), so commit messages and the names of pushed branches are public.
 - Pages are picked by path in `src/App.tsx`, instead of a router library.

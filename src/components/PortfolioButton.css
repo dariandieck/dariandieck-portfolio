@@ -1,11 +1,13 @@
 .portfolio-button {
-  margin-top: 1.25rem;
-  padding: 0.8rem 1.8rem;
-  display: inline-block;
+  box-sizing: border-box;
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  display: flex;
+  align-items: center;
   border: 2px solid var(--text);
   background: var(--text);
   color: var(--background);
-  font-size: 1.125rem;
+  font-size: 1rem;
   text-decoration: none;
   transition:
     background-color 0.25s,

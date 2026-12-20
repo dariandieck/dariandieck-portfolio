@@ -1,24 +1,16 @@
-import { useState } from "react";
+import type { Theme } from "../lib/useTheme";
 import "./ThemeToggle.css";
 
 const RAYS = [0, 45, 90, 135, 180, 225, 270, 315];
 
-// The initial theme is set in index.html, before the first paint.
-export function ThemeToggle() {
-  const [dark, setDark] = useState(
-    document.documentElement.dataset.theme === "dark",
-  );
-
-  function toggle() {
-    const theme = dark ? "light" : "dark";
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem("theme", theme);
-    } catch {
-      // Storage can be blocked; the switch still works for this visit.
-    }
-    setDark(!dark);
-  }
+export function ThemeToggle({
+  theme,
+  setTheme,
+}: {
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
+}) {
+  const dark = theme === "dark";
 
   return (
     <button
@@ -27,7 +19,7 @@ export function ThemeToggle() {
       role="switch"
       aria-checked={dark}
       aria-label="Dark mode"
-      onClick={toggle}
+      onClick={() => setTheme(dark ? "light" : "dark")}
     >
       {/* A sun that turns into a moon: a circle slides over the disc, the rays
           pull in and two stars appear. The states are in ThemeToggle.css. */}

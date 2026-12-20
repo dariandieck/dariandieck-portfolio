@@ -27,6 +27,12 @@
   font-variant-numeric: lining-nums;
 }
 
+.actions {
+  margin-top: 1.25rem;
+  display: flex;
+  gap: 0.625rem;
+}
+
 .picture {
   /* Cuts out the corner for the theme switch, which is 5rem wide and high. */
   --corner: calc(5rem - var(--frame));
