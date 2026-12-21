@@ -2,6 +2,8 @@
 // time in scripts/git-history.ts.
 const { commits, branches, graph } = __GIT_HISTORY__;
 
+const REPO = "https://github.com/dariandieck/dariandieck-portfolio";
+
 export const branchNames = branches.map(({ name }) => name);
 
 type GitCommand = (args: string[]) => string[];
@@ -42,9 +44,14 @@ const commands: Record<string, GitCommand> = {
   status: () => ["On branch main", "nothing to commit, working tree clean"],
   diff: () => [],
   blame: () => ["It was Darian. It is always Darian (or maybe Claude, too?)."],
-  remote: () => ["origin (private for now)"],
+  remote: () => [`origin  ${REPO}.git`],
   pull: () => ["Already up to date."],
-  clone: () => ["fatal: this repository is private for now"],
+  clone: () => [
+    REPO,
+    "",
+    "There is no disk in here, but feel free to do it in your own terminal:",
+    `git clone ${REPO}.git`,
+  ],
 };
 
 const READ_ONLY = /^(add|checkout|commit|merge|push|rebase|reset|rm|switch)$/;
