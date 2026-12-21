@@ -6,6 +6,9 @@ const TOUCH_FACTOR = 3;
 const PAUSE = 200;
 // How long the progress stays after the last event.
 const RESET = 500;
+// The progress needs at least this long from 0 to 1. Otherwise the page would
+// change in a flash when somebody scrolls quickly.
+const FILL_TIME = 300;
 
 type Options = {
   direction: "down" | "up";
@@ -48,7 +51,11 @@ async function holdScrolling(change: Promise<void>) {
 // at its start. Returns a function that stops listening.
 export function onScrollPast({ direction, onProgress, changePage }: Options) {
   const sign = direction === "down" ? 1 : -1;
-  let progress = 0;
+  let target = 0;
+  let progress = 0; // Follows the target.
+  let frame = 0;
+  let lastFrame = 0;
+  let finish: ((filled: boolean) => void) | undefined;
   let resetTimer = 0;
   let lastWheel = -Infinity;
   let touchY = 0;
@@ -59,9 +66,28 @@ export function onScrollPast({ direction, onProgress, changePage }: Options) {
     return scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
   }
 
-  function setProgress(value: number) {
-    progress = Math.min(1, value);
+  function follow(now: number) {
+    const step = Math.max(0, now - lastFrame) / FILL_TIME;
+    lastFrame = now;
+    progress =
+      target > progress
+        ? Math.min(target, progress + step)
+        : Math.max(target, progress - step);
     onProgress(progress);
+    frame = progress === target ? 0 : requestAnimationFrame(follow);
+    if (progress === 1) finish?.(true);
+  }
+
+  function setTarget(value: number) {
+    target = Math.min(1, value);
+    if (frame) return;
+    lastFrame = performance.now();
+    frame = requestAnimationFrame(follow);
+  }
+
+  async function changeWhenFilled() {
+    const filled = await new Promise<boolean>((resolve) => (finish = resolve));
+    if (filled) await changePage();
   }
 
   function push(event: Event, distance: number) {
@@ -69,10 +95,10 @@ export function onScrollPast({ direction, onProgress, changePage }: Options) {
     // Whoever scrolls quickly back to the top of a page wants to stay on it.
     if (direction === "up" && !startedAtEnd) return;
     if (event.cancelable) event.preventDefault();
-    setProgress(progress + Math.abs(distance) / THRESHOLD);
+    setTarget(target + Math.abs(distance) / THRESHOLD);
     clearTimeout(resetTimer);
-    if (progress === 1) void holdScrolling(changePage());
-    else resetTimer = window.setTimeout(() => setProgress(0), RESET);
+    if (target === 1) void holdScrolling(changeWhenFilled());
+    else resetTimer = window.setTimeout(() => setTarget(0), RESET);
   }
 
   function handleWheel(event: WheelEvent) {
@@ -100,7 +126,10 @@ export function onScrollPast({ direction, onProgress, changePage }: Options) {
   addEventListener("touchstart", handleTouchStart, { passive: true });
   addEventListener("touchmove", handleTouchMove, { passive: false });
   return () => {
+    finish?.(false);
+    cancelAnimationFrame(frame);
     clearTimeout(resetTimer);
+    onProgress(0);
     removeEventListener("wheel", handleWheel);
     removeEventListener("touchstart", handleTouchStart);
     removeEventListener("touchmove", handleTouchMove);
