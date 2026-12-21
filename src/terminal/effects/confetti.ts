@@ -3,6 +3,8 @@ import type { Stage } from "../shell";
 const COUNT = 180;
 const GRAVITY = 1300; // Pixels per second, every second.
 const DRAG = 2.2; // Paper falls slowly.
+// The colors of the website, see index.css. Most pieces have the strongest one.
+const COLORS = ["--text", "--text", "--muted", "--line"];
 
 // Throws confetti out of the top of the terminal, over the whole page.
 export function confetti({ terminal, print }: Stage) {
@@ -19,10 +21,8 @@ export function confetti({ terminal, print }: Stage) {
   context.scale(devicePixelRatio, devicePixelRatio);
   document.body.append(canvas);
 
-  const style = getComputedStyle(terminal);
-  const colors = ["--user", "--path", "--text", "--muted"].map((name) =>
-    style.getPropertyValue(name),
-  );
+  const theme = getComputedStyle(document.documentElement);
+  const colors = COLORS.map((name) => theme.getPropertyValue(name));
   const box = terminal.getBoundingClientRect();
   let pieces = Array.from({ length: COUNT }, (_, i) => {
     const angle = (Math.random() - 0.5) * 2.4;
