@@ -1,0 +1,26 @@
+/* Smaller copies of Instrument Serif and Raleway, made by
+   scripts/subset-fonts.py. index.html preloads them. */
+
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./instrument-serif-400.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: "Raleway";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url(./sans-300.woff2) format("woff2");
+}
+
+@font-face {
+  font-family: "Raleway";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./sans-400.woff2) format("woff2");
+}

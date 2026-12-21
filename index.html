@@ -14,6 +14,10 @@
       theme ??= matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       document.documentElement.dataset.theme = theme;
     </script>
+    <!-- Fonts load together with the script, not after it has drawn the page. -->
+    <link rel="preload" href="/src/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/fonts/sans-300.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/fonts/sans-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/index.css" />
   </head>
   <body>

@@ -6,10 +6,11 @@ This is the code of my portfolio website, live at [dariandieck.com](https://dari
 
 ```
 .
-├── scripts/           # build helpers: project list from GitHub, git history
+├── scripts/           # build helpers: project list from GitHub, git history, fonts
 ├── src/
 │   ├── components/    # buttons, links, project entry
 │   ├── data/          # projects.json
+│   ├── fonts/         # smaller copies of Instrument Serif and Raleway
 │   ├── lib/           # theme and page transition
 │   ├── pages/         # start page, portfolio, 404
 │   ├── terminal/      # the homemade shell
@@ -21,6 +22,18 @@ This is the code of my portfolio website, live at [dariandieck.com](https://dari
 └── wrangler.jsonc     # Cloudflare Workers config
 ```
 
+## Fonts
+
+`src/fonts` holds smaller copies of the fonts, made from the `@fontsource` packages. After changing a font, build them again with [uv](https://docs.astral.sh/uv/):
+
+```sh
+npm run fonts
+```
+
+uv brings Python and fontTools itself. The normal build does not need them.
+
 ## License
 
 © 2026 Darian Dieck. All rights reserved.
+
+The fonts in `src/fonts` are not mine: Instrument Serif and Raleway, under the [SIL Open Font License 1.1](https://openfontlicense.org).

@@ -6,15 +6,16 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "projects": "node scripts/update-projects.ts"
+    "projects": "node scripts/update-projects.ts",
+    "fonts": "uv run scripts/subset-fonts.py"
   },
   "dependencies": {
-    "@fontsource/instrument-serif": "^5.3.1",
-    "@fontsource/raleway": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/raleway": "^5.3.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
