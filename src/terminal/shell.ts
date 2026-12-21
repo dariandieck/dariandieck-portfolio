@@ -1,6 +1,7 @@
 import type { Theme } from "../lib/useTheme";
 import { children, find, list, type Node } from "./files";
 import { branchNames, git, gitCommands } from "./git";
+import { buildDate, engine } from "./system";
 import type { ProgramName } from "./Terminal";
 
 const USER = "visitor";
@@ -150,7 +151,7 @@ const commands: Record<string, Command> = {
   },
   ll: { run: (args, context) => commands.ls.run(["-l", ...args], context) },
   hostname: { run: () => say(HOST) },
-  uname: { run: () => say("DarianOS") },
+  uname: { run: (args) => say(...uname(args)) },
   neofetch: {
     run: (_, { theme }) =>
       say(
@@ -195,6 +196,35 @@ const commands: Record<string, Command> = {
   sl: { run: () => ({ program: "sl" }) },
   vim: { run: () => say("vim: better not, you would never get out again") },
 };
+
+// Always in the same order and without a flag only the name, as in Linux.
+function uname(args: string[]) {
+  const parts: Record<string, string> = {
+    s: engine(),
+    n: HOST,
+    r: __COMMIT_HASH__,
+    v: buildDate,
+    m: "web",
+  };
+  const flags = args.join("").replaceAll("-", "") || "s";
+  const wrong = [...flags].find((flag) => flag !== "a" && !(flag in parts));
+  const invalid = args.find((arg) => !/^-\w/.test(arg));
+  if (invalid || wrong) {
+    return [
+      invalid
+        ? `uname: extra operand '${invalid}'`
+        : `uname: invalid option -- '${wrong}'`,
+      "usage: uname [-asnrvm]",
+      "  -a  everything       -r  build",
+      "  -s  browser engine   -v  date of the build",
+      "  -n  host             -m  platform",
+    ];
+  }
+  const shown = Object.keys(parts).filter(
+    (flag) => flags.includes("a") || flags.includes(flag),
+  );
+  return [shown.map((flag) => parts[flag]).join(" ")];
+}
 
 // One line of ls -l. Everything is read-only, as nothing here can be changed.
 function longLine(name: string, node: Node) {
