@@ -1,6 +1,5 @@
 import type { ComponentProps, MouseEvent } from "react";
 import { pageTransition } from "../lib/pageTransition";
-import "./PageLink.css";
 
 type Props = Omit<ComponentProps<"a">, "href" | "onClick"> & {
   to: string;
