@@ -1,5 +1,7 @@
 import type { Stage } from "../shell";
 
+const PATIENCE = 5000; // Milliseconds until the device seems to have no voice.
+
 // Reads a text aloud. Only with voices of the device itself, because others,
 // like those from Google in Chrome, send the text to a server.
 export async function speak(text: string, { print }: Stage) {
@@ -15,15 +17,22 @@ export async function speak(text: string, { print }: Stage) {
   speechSynthesis.speak(utterance);
 }
 
-async function localVoices() {
-  // Chrome loads the voices only after they were asked for the first time.
-  if (speechSynthesis.getVoices().length === 0) {
-    await new Promise<void>((resolve) => {
-      speechSynthesis.addEventListener("voiceschanged", () => resolve(), {
-        once: true,
-      });
-      setTimeout(resolve, 1000);
-    });
-  }
-  return speechSynthesis.getVoices().filter(({ localService }) => localService);
+// Chrome loads the voices only after they were asked for the first time. That
+// can take a while, and those from Google may be there before the local ones.
+function localVoices() {
+  return new Promise<SpeechSynthesisVoice[]>((resolve) => {
+    const read = () =>
+      speechSynthesis.getVoices().filter(({ localService }) => localService);
+    const finish = () => {
+      clearTimeout(timer);
+      speechSynthesis.removeEventListener("voiceschanged", check);
+      resolve(read());
+    };
+    const check = () => {
+      if (read().length > 0) finish();
+    };
+    const timer = setTimeout(finish, PATIENCE);
+    speechSynthesis.addEventListener("voiceschanged", check);
+    check();
+  });
 }
