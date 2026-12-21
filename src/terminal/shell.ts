@@ -61,7 +61,7 @@ const commands: Record<string, Command> = {
       say(
         ...Object.entries(commands)
           .filter(([, command]) => command.help)
-          .map(([name, command]) => `${name.padEnd(9)}${command.help}`),
+          .map(([name, command]) => `${name.padEnd(12)}${command.help}`),
       ),
   },
   ls: {
