@@ -1,14 +1,12 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { type ComponentType, useEffect, useRef, useState } from "react";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { useTheme } from "./lib/useTheme";
 import { Home } from "./pages/Home";
 import { NotFound } from "./pages/NotFound";
 import { Portfolio } from "./pages/Portfolio";
+import type { TerminalProps } from "./terminal/Terminal";
 
 const loadTerminal = () => import("./terminal/Terminal");
-const Terminal = lazy(async () => ({
-  default: (await loadTerminal()).Terminal,
-}));
 
 // Gets the terminal ready before somebody opens it, but only after the page has
 // loaded completely and when the browser has nothing else to do.
@@ -25,7 +23,9 @@ const currentPage = () => location.pathname.replace(/\/$/, "") || "/";
 export function App() {
   const [path, setPath] = useState(currentPage);
   const [theme, setTheme] = useTheme();
-  const [terminalOpen, setTerminalOpen] = useState(false);
+  const [Terminal, setTerminal] =
+    useState<ComponentType<TerminalProps> | null>(null);
+  const terminalWanted = useRef(false);
 
   useEffect(() => {
     if (document.readyState === "complete") return preloadTerminal();
@@ -40,6 +40,24 @@ export function App() {
     return () => removeEventListener("popstate", update);
   }, []);
 
+  // Not with lazy from React: that empties the whole page if the file is gone,
+  // for example after a new version of the site went online.
+  async function openTerminal() {
+    terminalWanted.current = true;
+    try {
+      const loaded = await loadTerminal();
+      if (terminalWanted.current) setTerminal(() => loaded.Terminal);
+    } catch (error) {
+      terminalWanted.current = false;
+      console.error("The terminal could not be loaded.", error);
+    }
+  }
+
+  function closeTerminal() {
+    terminalWanted.current = false;
+    setTerminal(null);
+  }
+
   // Ctrl+Alt+T as on Linux, or Ctrl and the key left of the 1 as in VS Code.
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -47,7 +65,8 @@ export function App() {
       if (!ctrlKey || shiftKey || metaKey || event.repeat) return;
       if (code !== (altKey ? "KeyT" : "Backquote")) return;
       event.preventDefault();
-      setTerminalOpen((open) => !open);
+      if (terminalWanted.current) closeTerminal();
+      else void openTerminal();
     }
     addEventListener("keydown", handleKeyDown);
     return () => removeEventListener("keydown", handleKeyDown);
@@ -65,23 +84,21 @@ export function App() {
       {path === "/" ? (
         <Home
           navigate={navigate}
-          openTerminal={() => setTerminalOpen(true)}
+          openTerminal={() => void openTerminal()}
         />
       ) : path === "/portfolio" ? (
         <Portfolio navigate={navigate} />
       ) : (
         <NotFound navigate={navigate} />
       )}
-      {terminalOpen && (
-        <Suspense>
-          <Terminal
-            path={path}
-            navigate={navigate}
-            theme={theme}
-            setTheme={setTheme}
-            close={() => setTerminalOpen(false)}
-          />
-        </Suspense>
+      {Terminal && (
+        <Terminal
+          path={path}
+          navigate={navigate}
+          theme={theme}
+          setTheme={setTheme}
+          close={closeTerminal}
+        />
       )}
     </>
   );
