@@ -130,7 +130,7 @@ const commands: Record<string, Command> = {
     help: "show everything as a tree",
     run: (_, { cwd }) => say(".", ...branches(cwd)),
   },
-  pwd: { help: "show the current path", run: (_, { cwd }) => say(cwd) },
+  snake: { help: "play a round of snake", run: () => ({ program: "snake" }) },
   confetti: {
     help: "celebrate something",
     run: () => ({
@@ -141,6 +141,7 @@ const commands: Record<string, Command> = {
   exit: { help: "close the terminal", run: () => ({ exit: true }) },
 
   clear: { run: () => ({ clear: true }) },
+  pwd: { run: (_, { cwd }) => say(cwd) },
   echo: { run: (args) => say(args.join(" ")) },
   date: { run: () => say(new Date().toString()) },
   history: {

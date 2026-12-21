@@ -28,6 +28,9 @@ type Props = {
 export type ProgramProps = { exit: (...lines: string[]) => void };
 const PROGRAMS = {
   sl: lazy(async () => ({ default: (await import("./programs/Train")).Train })),
+  snake: lazy(async () => ({
+    default: (await import("./programs/Snake")).Snake,
+  })),
 };
 export type ProgramName = keyof typeof PROGRAMS;
 
