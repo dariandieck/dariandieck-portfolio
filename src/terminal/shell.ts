@@ -27,7 +27,7 @@ type Result = {
 };
 
 type Command = {
-  help?: string; // Commands without help are hidden.
+  help?: string; // Commands without help are not in the list, only Tab knows them.
   subcommands?: string[];
   run: (args: string[], context: Context) => Result;
 };
@@ -200,7 +200,7 @@ export function complete(input: string, cwd: string) {
   const slash = word.lastIndexOf("/") + 1;
   const folder = find(cwd, word.slice(0, slash) || ".");
   const names = isCommand
-    ? Object.keys(commands).filter((name) => commands[name].help)
+    ? Object.keys(commands)
     : (subcommands ?? (folder ? list(folder.path) : []));
 
   const typed = isCommand ? word : word.slice(slash);
