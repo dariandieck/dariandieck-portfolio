@@ -161,10 +161,25 @@ const commands: Record<string, Command> = {
       ),
   },
   sudo: {
-    run: () =>
-      say(`${USER} is not in the sudoers file. This incident will be reported.`),
+    run: ([name, ...args], context) =>
+      name === "rm"
+        ? commands.rm.run(args, context)
+        : say(
+            `${USER} is not in the sudoers file. This incident will be reported.`,
+          ),
   },
-  rm: { run: () => say("rm: Permission denied. Nice try.") },
+  rm: {
+    run: (args) => {
+      const flags = args.filter((arg) => arg.startsWith("-")).join("");
+      if (!/r/i.test(flags)) {
+        return say("rm: Permission denied. Nice try, but what about -rf?");
+      }
+      return {
+        effect: async (stage) =>
+          (await import("./effects/collapse")).collapse(stage),
+      };
+    },
+  },
   vim: { run: () => say("vim: better not, you would never get out again") },
 };
 
