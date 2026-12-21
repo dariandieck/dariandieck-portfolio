@@ -152,6 +152,14 @@ const commands: Record<string, Command> = {
 
   clear: { run: () => ({ clear: true }) },
   pwd: { run: (_, { cwd }) => say(cwd) },
+  hidden: {
+    run: () =>
+      say(
+        Object.keys(commands)
+          .filter((name) => !commands[name].help)
+          .join("  "),
+      ),
+  },
   echo: { run: (args) => say(args.join(" ")) },
   date: { run: () => say(new Date().toString()) },
   history: {
