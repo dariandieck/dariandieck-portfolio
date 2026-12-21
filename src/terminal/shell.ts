@@ -180,6 +180,15 @@ const commands: Record<string, Command> = {
       };
     },
   },
+  say: {
+    run: (args) =>
+      args.length === 0
+        ? say("usage: say <text>")
+        : {
+            effect: async (stage) =>
+              (await import("./effects/speak")).speak(args.join(" "), stage),
+          },
+  },
   vim: { run: () => say("vim: better not, you would never get out again") },
 };
 
