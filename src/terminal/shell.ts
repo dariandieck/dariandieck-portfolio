@@ -1,7 +1,16 @@
 import type { Theme } from "../lib/useTheme";
 import { children, find, list, type Node } from "./files";
 import { branchNames, git, gitCommands } from "./git";
-import { buildDate, engine } from "./system";
+import {
+  browser,
+  buildDate,
+  engine,
+  loadTime,
+  packages,
+  resolution,
+  terminalSize,
+  uptime,
+} from "./system";
 import type { ProgramName } from "./Terminal";
 
 const USER = "visitor";
@@ -157,11 +166,17 @@ const commands: Record<string, Command> = {
       say(
         userAndHost,
         "-------------------",
-        `Build:  ${__COMMIT_HASH__}`,
-        "OS:     DarianOS",
-        "Host:   Cloudflare",
-        "Shell:  bash (well, almost)",
-        `Theme:  ${theme}`,
+        "Host:        Cloudflare",
+        `Kernel:      ${engine()}`,
+        `Build:       ${__COMMIT_HASH__} (${buildDate})`,
+        `Uptime:      ${uptime()}`,
+        `Loaded in:   ${loadTime()}`,
+        `Packages:    ${packages} (npm)`,
+        "Shell:       bash (well, almost)",
+        `Terminal:    ${terminalSize()}`,
+        `Resolution:  ${resolution()}`,
+        `Browser:     ${browser()}`,
+        `Theme:       ${theme}`,
       ),
   },
   sudo: {

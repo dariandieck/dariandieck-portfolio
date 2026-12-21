@@ -47,8 +47,6 @@ const commands: Record<string, GitCommand> = {
   remote: () => [`origin  ${REPO}.git`],
   pull: () => ["Already up to date."],
   clone: () => [
-    REPO,
-    "",
     "There is no disk in here, but feel free to do it in your own terminal:",
     `git clone ${REPO}.git`,
   ],
