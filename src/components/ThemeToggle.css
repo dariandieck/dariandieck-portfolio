@@ -1,8 +1,9 @@
 /* No background of its own, so no square shows up while the theme changes. */
 .theme-toggle {
-  position: absolute;
+  position: fixed;
   top: 0;
   right: 0;
+  z-index: 1; /* Above the picture of the start page, which scrolls below it. */
   padding: 1.5rem;
   border: 0;
   background: none;

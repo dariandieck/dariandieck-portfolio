@@ -1,6 +1,6 @@
 /* Mirrors the theme switch in the other corner. */
 .back-arrow {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   padding: 1.5rem;

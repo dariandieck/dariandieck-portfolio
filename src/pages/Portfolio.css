@@ -4,6 +4,21 @@
   padding: clamp(5rem, 12vw, 9rem) clamp(1.25rem, 6vw, 5rem) 4rem;
 }
 
+/* On narrow pages the text scrolls below the back arrow and the theme switch.
+   Before both of them in #root, so it stays behind them without a z-index. */
+@media (max-width: 70rem) {
+  #root:has(.portfolio)::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: 5rem;
+    background: var(--background);
+    mask-image: linear-gradient(#000 75%, transparent);
+    transition: background-color 0.4s;
+    pointer-events: none;
+  }
+}
+
 .portfolio header {
   display: flex;
   flex-wrap: wrap;
