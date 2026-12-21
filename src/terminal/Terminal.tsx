@@ -24,7 +24,7 @@ type Props = {
 type Entry = { cwd?: string; text: string };
 
 // When the lines of the greeting appear after opening, in milliseconds. The
-// prompt comes with the last one.
+// prompt comes with the last one, and with it what was typed until then.
 const START = [350, 600, 1500];
 
 export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
@@ -59,7 +59,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
   useEffect(() => {
     if (ready) return;
     const timers = START.map((delay, i) =>
-      setTimeout(() => setStarted((old) => Math.max(old, i + 1)), delay),
+      setTimeout(() => setStarted(i + 1), delay),
     );
     return () => timers.forEach(clearTimeout);
   }, [ready]);
@@ -111,7 +111,13 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     const { key, ctrlKey } = event;
-    setStarted(START.length); // Nobody has to wait for the animation.
+    if (!ready && key !== "Escape") {
+      // Only collects text. Nobody sees where Tab and the arrows would move to.
+      if ((key === "Tab" && input !== "") || key.startsWith("Arrow")) {
+        event.preventDefault();
+      }
+      return;
+    }
     // With an empty line Tab moves on as usual, so the keyboard is not trapped.
     if (key === "Tab" && !event.shiftKey && input !== "") {
       const completed = complete(input, path);
@@ -183,6 +189,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
           <span className="terminal-typing">
             <input
               ref={inputRef}
+              className={ready ? undefined : "waiting"}
               value={input}
               onChange={(event) => setInput(event.target.value)}
               onKeyDown={handleKeyDown}
@@ -198,9 +205,11 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
             <span
               // A new key restarts the blinking, so the cursor stays visible while
               // typing.
-              key={`${input}:${caret.at}`}
+              key={ready ? `${input}:${caret.at}` : "waiting"}
               className="terminal-cursor"
-              style={{ left: `calc(${caret.at}ch - ${caret.scrolled}px)` }}
+              style={{
+                left: ready ? `calc(${caret.at}ch - ${caret.scrolled}px)` : 0,
+              }}
             />
           </span>
         </label>

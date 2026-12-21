@@ -189,6 +189,11 @@
   overflow: hidden;
 }
 
+/* What is typed during the start shows up together with the prompt. */
+.terminal-typing .waiting {
+  opacity: 0;
+}
+
 /* A block like in a real terminal: it blinks and inverts the letter below, and
    is only an outline while the terminal is not in use. */
 .terminal-cursor {
