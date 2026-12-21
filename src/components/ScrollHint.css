@@ -1,0 +1,54 @@
+.scroll-hint {
+  --progress: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  font-family: "Instrument Serif", serif;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.scroll-hint.down {
+  height: 32svh;
+}
+
+.scroll-hint.up {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 7rem;
+  background: var(--background);
+  /* All the way in after a quarter, so there is time to read it. */
+  translate: 0 calc(-100% * (1 - min(1, 4 * var(--progress))));
+  transition: translate 0.15s;
+  pointer-events: none;
+}
+
+.scroll-hint svg {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  animation: scroll-hint-arrow 1.6s ease-in-out infinite;
+}
+
+@keyframes scroll-hint-arrow {
+  50% {
+    translate: 0 0.4rem;
+  }
+}
+
+.scroll-hint .progress {
+  width: 6rem;
+  height: 1px;
+  background: linear-gradient(var(--text), var(--text)) no-repeat var(--line);
+  background-size: calc(100% * var(--progress)) 100%;
+  transition: background-size 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint svg {
+    animation: none;
+  }
+}
