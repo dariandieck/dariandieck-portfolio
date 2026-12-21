@@ -13,6 +13,12 @@ export const greeting = [
   "",
 ];
 
+// What an effect gets to work with.
+export type Stage = {
+  terminal: HTMLElement;
+  print: (...lines: string[]) => void;
+};
+
 type Context = { cwd: string; theme: Theme; history: string[] };
 
 // What a command prints and what it asks the site to do. Nothing typed by the
@@ -22,6 +28,8 @@ type Result = {
   goTo?: string;
   openUrl?: string;
   theme?: Theme;
+  // Loaded when needed. The next command has to wait until it is over.
+  effect?: (stage: Stage) => Promise<void>;
   clear?: boolean;
   exit?: boolean;
 };
@@ -121,9 +129,16 @@ const commands: Record<string, Command> = {
     run: (_, { cwd }) => say(".", ...branches(cwd)),
   },
   pwd: { help: "show the current path", run: (_, { cwd }) => say(cwd) },
-  clear: { help: "clear the terminal", run: () => ({ clear: true }) },
+  confetti: {
+    help: "celebrate something",
+    run: () => ({
+      effect: async (stage) =>
+        (await import("./effects/confetti")).confetti(stage),
+    }),
+  },
   exit: { help: "close the terminal", run: () => ({ exit: true }) },
 
+  clear: { run: () => ({ clear: true }) },
   echo: { run: (args) => say(args.join(" ")) },
   date: { run: () => say(new Date().toString()) },
   history: {

@@ -80,7 +80,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
   const print = (...added: Entry[]) => setEntries((old) => [...old, ...added]);
 
   async function submit() {
-    if (busy.current) return; // Still moving to another page.
+    if (busy.current) return; // Still moving to another page or in an effect.
     const lines = input.trim() ? [...history, input.trim()] : history;
     const result = run(input, { cwd: path, theme, history: lines });
     setHistory(lines);
@@ -100,6 +100,17 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
       busy.current = true;
       await pageTransition(() => navigate(target), target === "/");
       busy.current = false;
+    }
+    if (result.effect && windowRef.current) {
+      busy.current = true;
+      try {
+        await result.effect({
+          terminal: windowRef.current,
+          print: (...lines) => print(...lines.map((text) => ({ text }))),
+        });
+      } finally {
+        busy.current = false;
+      }
     }
   }
 
