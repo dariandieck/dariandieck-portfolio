@@ -1,6 +1,7 @@
 import type { Theme } from "../lib/useTheme";
 import { children, find, list, type Node } from "./files";
 import { branchNames, git, gitCommands } from "./git";
+import type { ProgramName } from "./Terminal";
 
 const USER = "visitor";
 const HOST = "dariandieck";
@@ -30,6 +31,7 @@ type Result = {
   theme?: Theme;
   // Loaded when needed. The next command has to wait until it is over.
   effect?: (stage: Stage) => Promise<void>;
+  program?: ProgramName;
   clear?: boolean;
   exit?: boolean;
 };
@@ -189,6 +191,7 @@ const commands: Record<string, Command> = {
               (await import("./effects/speak")).speak(args.join(" "), stage),
           },
   },
+  sl: { run: () => ({ program: "sl" }) },
   vim: { run: () => say("vim: better not, you would never get out again") },
 };
 

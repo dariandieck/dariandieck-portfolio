@@ -1,0 +1,19 @@
+/* Takes the place of the output while a program runs. */
+.terminal-program {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  outline: 0;
+}
+
+.train {
+  display: grid;
+  align-items: center;
+  justify-items: start;
+}
+
+.train pre {
+  margin: 0;
+  font: inherit;
+  line-height: 1.2;
+}

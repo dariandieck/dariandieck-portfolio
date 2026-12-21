@@ -1,10 +1,13 @@
 import {
   type KeyboardEvent,
+  lazy,
+  Suspense,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { pageTransition } from "../lib/pageTransition";
 import type { Theme } from "../lib/useTheme";
 import { complete, greeting, run, userAndHost } from "./shell";
@@ -19,6 +22,14 @@ type Props = {
   setTheme: (theme: Theme) => void;
   close: () => void;
 };
+
+// Programs take over the window until they call exit, which prints the last
+// lines. Only loaded when somebody starts them.
+export type ProgramProps = { exit: (...lines: string[]) => void };
+const PROGRAMS = {
+  sl: lazy(async () => ({ default: (await import("./programs/Train")).Train })),
+};
+export type ProgramName = keyof typeof PROGRAMS;
 
 // A typed command has the directory it was typed in, output has none.
 type Entry = { cwd?: string; text: string };
@@ -41,6 +52,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
   // Position in the history, history.length is the new line.
   const [recalled, setRecalled] = useState(0);
   const [caret, setCaret] = useState({ at: 0, scrolled: 0 });
+  const [program, setProgram] = useState<ProgramName | null>(null);
   const busy = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
@@ -66,7 +78,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
 
   useLayoutEffect(() => {
     outputRef.current?.scrollTo(0, outputRef.current.scrollHeight);
-  }, [entries, path]);
+  }, [entries, path, program]);
 
   // Follows the real caret, which is hidden behind the block cursor.
   function updateCaret() {
@@ -93,6 +105,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
       { cwd: path, text: input },
       ...(result.output ?? []).map((text) => ({ text })),
     );
+    if (result.program) setProgram(result.program);
     if (result.theme) setTheme(result.theme);
     if (result.openUrl) window.open(result.openUrl, "_blank", "noopener");
     if (result.goTo) {
@@ -112,6 +125,13 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
         busy.current = false;
       }
     }
+  }
+
+  function exitProgram(...lines: string[]) {
+    // The input line has to be visible again to take the focus.
+    flushSync(() => setProgram(null));
+    print(...lines.map((text) => ({ text })));
+    inputRef.current?.focus({ preventScroll: true });
   }
 
   function recall(index: number) {
@@ -152,6 +172,8 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
     event.preventDefault();
   }
 
+  const Program = program && PROGRAMS[program];
+
   return (
     <section
       className="terminal"
@@ -170,6 +192,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
       <div
         className="terminal-output"
         ref={outputRef}
+        hidden={program !== null}
         onClick={() => {
           // Keep text selectable.
           if (!getSelection()?.toString()) inputRef.current?.focus();
@@ -225,6 +248,11 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
           </span>
         </label>
       </div>
+      {Program && (
+        <Suspense>
+          <Program exit={exitProgram} />
+        </Suspense>
+      )}
       {HANDLES.map((handle) => (
         <div
           className={`terminal-handle ${handle.name}`}
