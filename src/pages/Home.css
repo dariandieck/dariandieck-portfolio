@@ -6,6 +6,15 @@
   grid-template-columns: 1fr 1fr;
 }
 
+/* The scroll hint below the start page does not need a scrollbar. */
+html:has(.home) {
+  scrollbar-width: none;
+}
+
+html:has(.home)::-webkit-scrollbar {
+  display: none;
+}
+
 .intro {
   padding: 2rem 2rem 2rem clamp(1rem, 9vw, 11rem);
   align-self: center;

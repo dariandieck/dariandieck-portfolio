@@ -4,7 +4,8 @@
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 2; /* Stays above the page transition. */
+  z-index: 2; /* Above the theme switch. */
+  view-transition-name: terminal; /* Stays above the page transition. */
   box-sizing: border-box;
   width: min(39rem, 100vw - 2rem);
   height: min(22rem, 60svh);

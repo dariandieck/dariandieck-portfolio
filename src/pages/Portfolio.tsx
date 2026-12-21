@@ -1,5 +1,6 @@
 import { BackArrow } from "../components/BackArrow";
 import { Project } from "../components/Project";
+import { ScrollHint } from "../components/ScrollHint";
 import { projects } from "../data/projects.ts";
 import "./Portfolio.css";
 
@@ -39,6 +40,9 @@ export function Portfolio({ navigate }: { navigate: (path: string) => void }) {
           </svg>
         </button>
       </footer>
+      <ScrollHint direction="up" to="/" navigate={navigate}>
+        scroll up to go back
+      </ScrollHint>
     </main>
   );
 }

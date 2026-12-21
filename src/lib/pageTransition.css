@@ -1,0 +1,6 @@
+/* Turns off the browser's own fade, pageTransition.ts moves the new page. */
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
