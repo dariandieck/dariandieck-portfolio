@@ -220,15 +220,7 @@ export function Terminal({
                   <Prompt path={entry.cwd} />{" "}
                 </>
               )}
-              {/^https?:\/\/\S+$/.test(entry.text) ? (
-                <a href={entry.text} target="_blank" rel="noreferrer">
-                  {entry.text}
-                </a>
-              ) : entry.cwd ? (
-                entry.text
-              ) : (
-                <Output text={entry.text} />
-              )}
+              {entry.cwd ? entry.text : <Output text={entry.text} />}
             </div>
           ))}
         </div>
@@ -284,15 +276,21 @@ function Prompt({ path }: { path: string }) {
   );
 }
 
-// Directories, like portfolio/, have the color of the path.
+// Addresses are links, and directories, like portfolio/, have the color of the
+// path. A dot or comma behind an address does not belong to it.
 function Output({ text }: { text: string }) {
-  return text.split(/(\S+\/)(?=\s|$)/).map((part, i) =>
-    i % 2 === 1 ? (
-      <span className="terminal-path" key={i}>
-        {part}
-      </span>
-    ) : (
-      part
-    ),
-  );
+  return text
+    .split(/(https?:\/\/\S*[^\s.,)]|\S+\/(?=\s|$))/)
+    .map((part, i) => {
+      if (i % 2 === 0) return part;
+      return part.startsWith("http") ? (
+        <a href={part} target="_blank" rel="noreferrer" key={i}>
+          {part}
+        </a>
+      ) : (
+        <span className="terminal-path" key={i}>
+          {part}
+        </span>
+      );
+    });
 }
