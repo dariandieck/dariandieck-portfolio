@@ -1,17 +1,19 @@
 import {
+  type ComponentType,
   type KeyboardEvent,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { pageTransition } from "../lib/pageTransition";
 import type { Theme } from "../lib/useTheme";
 import { complete, greeting, run, userAndHost } from "./shell";
 import { HANDLES, useWindow } from "./useWindow";
 import "./Terminal.css";
 
-type Props = {
+export type TerminalProps = {
   // The current page, which is also the current directory.
   path: string;
   navigate: (path: string) => void;
@@ -20,14 +22,29 @@ type Props = {
   close: () => void;
 };
 
+// Programs take over the window until they call exit, which prints the last
+// lines. Only loaded when somebody starts them.
+export type ProgramProps = { exit: (...lines: string[]) => void };
+const PROGRAMS = {
+  sl: async () => (await import("./programs/Train")).Train,
+  snake: async () => (await import("./programs/Snake")).Snake,
+};
+export type ProgramName = keyof typeof PROGRAMS;
+
 // A typed command has the directory it was typed in, output has none.
 type Entry = { cwd?: string; text: string };
 
 // When the lines of the greeting appear after opening, in milliseconds. The
-// prompt comes with the last one.
+// prompt comes with the last one, and with it what was typed until then.
 const START = [350, 600, 1500];
 
-export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
+export function Terminal({
+  path,
+  navigate,
+  theme,
+  setTheme,
+  close,
+}: TerminalProps) {
   const [entries, setEntries] = useState<Entry[]>(() =>
     greeting.map((text) => ({ text })),
   );
@@ -41,6 +58,9 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
   // Position in the history, history.length is the new line.
   const [recalled, setRecalled] = useState(0);
   const [caret, setCaret] = useState({ at: 0, scrolled: 0 });
+  const [Program, setProgram] = useState<ComponentType<ProgramProps> | null>(
+    null,
+  );
   const busy = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
@@ -59,14 +79,14 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
   useEffect(() => {
     if (ready) return;
     const timers = START.map((delay, i) =>
-      setTimeout(() => setStarted((old) => Math.max(old, i + 1)), delay),
+      setTimeout(() => setStarted(i + 1), delay),
     );
     return () => timers.forEach(clearTimeout);
   }, [ready]);
 
   useLayoutEffect(() => {
     outputRef.current?.scrollTo(0, outputRef.current.scrollHeight);
-  }, [entries, path]);
+  }, [entries, path, Program]);
 
   // Follows the real caret, which is hidden behind the block cursor.
   function updateCaret() {
@@ -80,7 +100,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
   const print = (...added: Entry[]) => setEntries((old) => [...old, ...added]);
 
   async function submit() {
-    if (busy.current) return; // Still moving to another page.
+    if (busy.current) return; // Still moving to another page or in an effect.
     const lines = input.trim() ? [...history, input.trim()] : history;
     const result = run(input, { cwd: path, theme, history: lines });
     setHistory(lines);
@@ -101,6 +121,33 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
       await pageTransition(() => navigate(target), target === "/");
       busy.current = false;
     }
+    if (result.effect || result.program) {
+      busy.current = true;
+      try {
+        if (result.program) {
+          const loaded = await PROGRAMS[result.program]();
+          setProgram(() => loaded);
+        } else if (result.effect && windowRef.current) {
+          await result.effect({
+            terminal: windowRef.current,
+            print: (...lines) => print(...lines.map((text) => ({ text }))),
+          });
+        }
+      } catch (error) {
+        // For example because a new version of the site went online.
+        console.error(error);
+        print({ text: "This did not work. Reload the page and try again." });
+      } finally {
+        busy.current = false;
+      }
+    }
+  }
+
+  function exitProgram(...lines: string[]) {
+    // The input line has to be visible again to take the focus.
+    flushSync(() => setProgram(null));
+    print(...lines.map((text) => ({ text })));
+    inputRef.current?.focus({ preventScroll: true });
   }
 
   function recall(index: number) {
@@ -111,7 +158,13 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     const { key, ctrlKey } = event;
-    setStarted(START.length); // Nobody has to wait for the animation.
+    if (!ready && key !== "Escape") {
+      // Only collects text. Nobody sees where Tab and the arrows would move to.
+      if ((key === "Tab" && input !== "") || key.startsWith("Arrow")) {
+        event.preventDefault();
+      }
+      return;
+    }
     // With an empty line Tab moves on as usual, so the keyboard is not trapped.
     if (key === "Tab" && !event.shiftKey && input !== "") {
       const completed = complete(input, path);
@@ -153,6 +206,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
       <div
         className="terminal-output"
         ref={outputRef}
+        hidden={Program !== null}
         onClick={() => {
           // Keep text selectable.
           if (!getSelection()?.toString()) inputRef.current?.focus();
@@ -166,15 +220,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
                   <Prompt path={entry.cwd} />{" "}
                 </>
               )}
-              {/^https?:\/\/\S+$/.test(entry.text) ? (
-                <a href={entry.text} target="_blank" rel="noreferrer">
-                  {entry.text}
-                </a>
-              ) : entry.cwd ? (
-                entry.text
-              ) : (
-                <Output text={entry.text} />
-              )}
+              {entry.cwd ? entry.text : <Output text={entry.text} />}
             </div>
           ))}
         </div>
@@ -183,6 +229,7 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
           <span className="terminal-typing">
             <input
               ref={inputRef}
+              className={ready ? undefined : "waiting"}
               value={input}
               onChange={(event) => setInput(event.target.value)}
               onKeyDown={handleKeyDown}
@@ -198,13 +245,16 @@ export function Terminal({ path, navigate, theme, setTheme, close }: Props) {
             <span
               // A new key restarts the blinking, so the cursor stays visible while
               // typing.
-              key={`${input}:${caret.at}`}
+              key={ready ? `${input}:${caret.at}` : "waiting"}
               className="terminal-cursor"
-              style={{ left: `calc(${caret.at}ch - ${caret.scrolled}px)` }}
+              style={{
+                left: ready ? `calc(${caret.at}ch - ${caret.scrolled}px)` : 0,
+              }}
             />
           </span>
         </label>
       </div>
+      {Program && <Program exit={exitProgram} />}
       {HANDLES.map((handle) => (
         <div
           className={`terminal-handle ${handle.name}`}
@@ -226,15 +276,21 @@ function Prompt({ path }: { path: string }) {
   );
 }
 
-// Directories, like portfolio/, have the color of the path.
+// Addresses are links, and directories, like portfolio/, have the color of the
+// path. A dot or comma behind an address does not belong to it.
 function Output({ text }: { text: string }) {
-  return text.split(/(\S+\/)(?=\s|$)/).map((part, i) =>
-    i % 2 === 1 ? (
-      <span className="terminal-path" key={i}>
-        {part}
-      </span>
-    ) : (
-      part
-    ),
-  );
+  return text
+    .split(/(https?:\/\/\S*[^\s.,)]|\S+\/(?=\s|$))/)
+    .map((part, i) => {
+      if (i % 2 === 0) return part;
+      return part.startsWith("http") ? (
+        <a href={part} target="_blank" rel="noreferrer" key={i}>
+          {part}
+        </a>
+      ) : (
+        <span className="terminal-path" key={i}>
+          {part}
+        </span>
+      );
+    });
 }

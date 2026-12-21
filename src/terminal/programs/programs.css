@@ -1,0 +1,74 @@
+/* Takes the place of the output while a program runs. */
+.terminal-program {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  outline: 0;
+}
+
+.train {
+  display: grid;
+  align-items: center;
+  justify-items: start;
+}
+
+.train pre {
+  margin: 0;
+  font: inherit;
+  line-height: 1.2;
+}
+
+.snake {
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.snake-area {
+  flex: 1;
+  min-height: 0;
+  touch-action: none;
+}
+
+.snake-board {
+  position: relative;
+  margin: 0 auto;
+  outline: 1px solid var(--line);
+}
+
+/* One cell is 16px, see Snake.tsx. */
+.snake-board span {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: 1px;
+}
+
+.snake-part {
+  background: var(--user);
+}
+
+.snake-food {
+  border-radius: 50%;
+  background: var(--path);
+}
+
+.snake p {
+  display: flex;
+  gap: 2ch;
+  color: var(--muted);
+}
+
+.snake p span {
+  flex: 1;
+}
+
+.snake p button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}

@@ -1,6 +1,17 @@
 import type { Theme } from "../lib/useTheme";
 import { children, find, list, type Node } from "./files";
 import { branchNames, git, gitCommands } from "./git";
+import {
+  browser,
+  buildDate,
+  engine,
+  loadTime,
+  packages,
+  resolution,
+  terminalSize,
+  uptime,
+} from "./system";
+import type { ProgramName } from "./Terminal";
 
 const USER = "visitor";
 const HOST = "dariandieck";
@@ -13,6 +24,12 @@ export const greeting = [
   "",
 ];
 
+// What an effect gets to work with.
+export type Stage = {
+  terminal: HTMLElement;
+  print: (...lines: string[]) => void;
+};
+
 type Context = { cwd: string; theme: Theme; history: string[] };
 
 // What a command prints and what it asks the site to do. Nothing typed by the
@@ -22,12 +39,15 @@ type Result = {
   goTo?: string;
   openUrl?: string;
   theme?: Theme;
+  // Loaded when needed. The next command has to wait until it is over.
+  effect?: (stage: Stage) => Promise<void>;
+  program?: ProgramName;
   clear?: boolean;
   exit?: boolean;
 };
 
 type Command = {
-  help?: string; // Commands without help are hidden.
+  help?: string; // Commands without help are not in the list, only Tab knows them.
   subcommands?: string[];
   run: (args: string[], context: Context) => Result;
 };
@@ -41,7 +61,7 @@ const commands: Record<string, Command> = {
       say(
         ...Object.entries(commands)
           .filter(([, command]) => command.help)
-          .map(([name, command]) => `${name.padEnd(9)}${command.help}`),
+          .map(([name, command]) => `${name.padEnd(12)}${command.help}`),
       ),
   },
   ls: {
@@ -120,10 +140,26 @@ const commands: Record<string, Command> = {
     help: "show everything as a tree",
     run: (_, { cwd }) => say(".", ...branches(cwd)),
   },
-  pwd: { help: "show the current path", run: (_, { cwd }) => say(cwd) },
-  clear: { help: "clear the terminal", run: () => ({ clear: true }) },
+  snake: { help: "play a round of snake", run: () => ({ program: "snake" }) },
+  confetti: {
+    help: "celebrate something",
+    run: () => ({
+      effect: async (stage) =>
+        (await import("./effects/confetti")).confetti(stage),
+    }),
+  },
   exit: { help: "close the terminal", run: () => ({ exit: true }) },
 
+  clear: { run: () => ({ clear: true }) },
+  pwd: { run: (_, { cwd }) => say(cwd) },
+  hidden: {
+    run: () =>
+      say(
+        Object.keys(commands)
+          .filter((name) => !commands[name].help)
+          .join("  "),
+      ),
+  },
   echo: { run: (args) => say(args.join(" ")) },
   date: { run: () => say(new Date().toString()) },
   history: {
@@ -132,26 +168,86 @@ const commands: Record<string, Command> = {
   },
   ll: { run: (args, context) => commands.ls.run(["-l", ...args], context) },
   hostname: { run: () => say(HOST) },
-  uname: { run: () => say("DarianOS") },
+  uname: { run: (args) => say(...uname(args)) },
   neofetch: {
     run: (_, { theme }) =>
       say(
         userAndHost,
         "-------------------",
-        `Build:  ${__COMMIT_HASH__}`,
-        "OS:     DarianOS",
-        "Host:   Cloudflare",
-        "Shell:  bash (well, almost)",
-        `Theme:  ${theme}`,
+        "Host:        Cloudflare",
+        `Kernel:      ${engine()}`,
+        `Build:       ${__COMMIT_HASH__} (${buildDate})`,
+        `Uptime:      ${uptime()}`,
+        `Loaded in:   ${loadTime()}`,
+        `Packages:    ${packages} (npm)`,
+        "Shell:       bash (well, almost)",
+        `Terminal:    ${terminalSize()}`,
+        `Resolution:  ${resolution()}`,
+        `Browser:     ${browser()}`,
+        `Theme:       ${theme}`,
       ),
   },
   sudo: {
-    run: () =>
-      say(`${USER} is not in the sudoers file. This incident will be reported.`),
+    run: ([name, ...args], context) =>
+      name === "rm"
+        ? commands.rm.run(args, context)
+        : say(
+            `${USER} is not in the sudoers file. This incident will be reported.`,
+          ),
   },
-  rm: { run: () => say("rm: Permission denied. Nice try.") },
+  rm: {
+    run: (args) => {
+      const flags = args.filter((arg) => arg.startsWith("-")).join("");
+      if (!/r/i.test(flags)) {
+        return say("rm: Permission denied. Nice try, but what about -rf?");
+      }
+      return {
+        effect: async (stage) =>
+          (await import("./effects/collapse")).collapse(stage),
+      };
+    },
+  },
+  say: {
+    run: (args) =>
+      args.length === 0
+        ? say("usage: say <text>")
+        : {
+            effect: async (stage) =>
+              (await import("./effects/speak")).speak(args.join(" "), stage),
+          },
+  },
+  sl: { run: () => ({ program: "sl" }) },
   vim: { run: () => say("vim: better not, you would never get out again") },
 };
+
+// Always in the same order and without a flag only the name, as in Linux.
+function uname(args: string[]) {
+  const parts: Record<string, string> = {
+    s: engine(),
+    n: HOST,
+    r: __COMMIT_HASH__,
+    v: buildDate,
+    m: "web",
+  };
+  const flags = args.join("").replaceAll("-", "") || "s";
+  const wrong = [...flags].find((flag) => flag !== "a" && !(flag in parts));
+  const invalid = args.find((arg) => !/^-\w/.test(arg));
+  if (invalid || wrong) {
+    return [
+      invalid
+        ? `uname: extra operand '${invalid}'`
+        : `uname: invalid option -- '${wrong}'`,
+      "usage: uname [-asnrvm]",
+      "  -a  everything       -r  build",
+      "  -s  browser engine   -v  date of the build",
+      "  -n  host             -m  platform",
+    ];
+  }
+  const shown = Object.keys(parts).filter(
+    (flag) => flags.includes("a") || flags.includes(flag),
+  );
+  return [shown.map((flag) => parts[flag]).join(" ")];
+}
 
 // One line of ls -l. Everything is read-only, as nothing here can be changed.
 function longLine(name: string, node: Node) {
@@ -200,7 +296,7 @@ export function complete(input: string, cwd: string) {
   const slash = word.lastIndexOf("/") + 1;
   const folder = find(cwd, word.slice(0, slash) || ".");
   const names = isCommand
-    ? Object.keys(commands).filter((name) => commands[name].help)
+    ? Object.keys(commands)
     : (subcommands ?? (folder ? list(folder.path) : []));
 
   const typed = isCommand ? word : word.slice(slash);
