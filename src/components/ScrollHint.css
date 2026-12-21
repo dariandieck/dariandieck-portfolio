@@ -1,27 +1,48 @@
 .scroll-hint {
   --progress: 0;
   display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 0.75rem;
-  font-family: "Instrument Serif", serif;
-  font-size: 1.5rem;
-  line-height: 1;
+  place-items: center;
 }
 
 .scroll-hint.down {
   height: 32svh;
 }
 
+/* Between the back arrow and the theme switch, which are 5rem high. */
 .scroll-hint.up {
-  position: fixed;
-  inset: 0 0 auto;
-  height: 7rem;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 5rem;
   background: var(--background);
-  /* All the way in after a quarter, so there is time to read it. */
-  translate: 0 calc(-100% * (1 - min(1, 4 * var(--progress))));
-  transition: translate 0.15s;
-  pointer-events: none;
+  translate: -50% -100%;
+  /* Stays for a while after scrolling, so there is time to click it. */
+  transition: translate 0.15s 2s;
+}
+
+.scroll-hint.up.active,
+.scroll-hint.up:hover {
+  translate: -50% 0;
+  transition-delay: 0s;
+}
+
+.scroll-hint a {
+  padding: 0.75rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  color: inherit;
+  font-family: "Instrument Serif", serif;
+  font-size: 1.5rem;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scroll-hint a:hover .label {
+  text-decoration: underline;
+  text-underline-offset: 0.1em;
 }
 
 .scroll-hint svg {

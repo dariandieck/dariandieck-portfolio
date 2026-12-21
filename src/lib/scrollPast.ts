@@ -50,7 +50,7 @@ export function onScrollPast({ direction, onProgress, changePage }: Options) {
   const sign = direction === "down" ? 1 : -1;
   let progress = 0;
   let resetTimer = 0;
-  let lastWheel = 0;
+  let lastWheel = -Infinity;
   let touchY = 0;
   let startedAtEnd = false;
 
