@@ -5,10 +5,20 @@ import { Home } from "./pages/Home";
 import { NotFound } from "./pages/NotFound";
 import { Portfolio } from "./pages/Portfolio";
 
-// Only loaded when somebody opens it.
+const loadTerminal = () => import("./terminal/Terminal");
 const Terminal = lazy(async () => ({
-  default: (await import("./terminal/Terminal")).Terminal,
+  default: (await loadTerminal()).Terminal,
 }));
+
+// Gets the terminal ready before somebody opens it, but only after the page has
+// loaded completely and when the browser has nothing else to do.
+function preloadTerminal() {
+  // If it fails, opening the terminal tries again.
+  const load = () => void loadTerminal().catch(() => {});
+  // Safari does not know when it is idle.
+  if ("requestIdleCallback" in window) requestIdleCallback(load);
+  else setTimeout(load, 1000);
+}
 
 const currentPage = () => location.pathname.replace(/\/$/, "") || "/";
 
@@ -16,6 +26,12 @@ export function App() {
   const [path, setPath] = useState(currentPage);
   const [theme, setTheme] = useTheme();
   const [terminalOpen, setTerminalOpen] = useState(false);
+
+  useEffect(() => {
+    if (document.readyState === "complete") return preloadTerminal();
+    addEventListener("load", preloadTerminal, { once: true });
+    return () => removeEventListener("load", preloadTerminal);
+  }, []);
 
   // The browser's back and forward buttons.
   useEffect(() => {
