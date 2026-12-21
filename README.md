@@ -22,6 +22,12 @@ This is the code of my portfolio website, live at [dariandieck.com](https://dari
 └── wrangler.jsonc     # Cloudflare Workers config
 ```
 
+## Terminal
+
+The website has its own terminal. Open it with the button on the start page or with `Ctrl + Alt + T` or `Ctrl + ^`. You can walk through the pages with `cd`, read the history of this repo with `git log` or play a round of `snake`. Go wild in there and have fun, you can even break things.
+
+Some commands are *hidden*, so `help` does not list them. One is for everyone who mistypes `ls`, another one talks, and there is a classic you should never run on a real computer.
+
 ## Projects
 
 The portfolio page lists the projects from `src/data/projects.json`. To get the latest state of my public GitHub repos, run:
