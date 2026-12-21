@@ -1,5 +1,22 @@
 [
   {
+    "repo": "dariandieck/dariandieck-portfolio",
+    "name": "dariandieck-portfolio",
+    "description": "My portfolio website, built with React, TypeScript and Vite and hosted on Cloudflare Workers.",
+    "technologies": [
+      "TypeScript",
+      "CSS",
+      "Python"
+    ],
+    "keywords": [],
+    "website": "https://dariandieck.com",
+    "sourceCode": "https://github.com/dariandieck/dariandieck-portfolio",
+    "collaborators": [],
+    "createdAt": "2026-12-20",
+    "updatedAt": "2026-12-21",
+    "include": true
+  },
+  {
     "repo": "dariandieck/time-capsule",
     "name": "time-capsule",
     "description": "time-capsule wip",
@@ -116,7 +133,7 @@
       "top-trumps",
       "typescript"
     ],
-    "website": "https://pyquartet.dariandieck.com/",
+    "website": "https://pyquartet.dariandieck.com",
     "sourceCode": "https://github.com/dariandieck/PyQuartet",
     "collaborators": [],
     "createdAt": "2026-11-18",

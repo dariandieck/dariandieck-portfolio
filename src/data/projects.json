@@ -38,6 +38,29 @@
     "include": true
   },
   {
+    "repo": "dariandieck/ml-shuffling-regularization",
+    "name": "ml-shuffling-regularization",
+    "description": "Does shuffling the training data help generalize a neural network? A small, deterministic PyTorch experiment: MLP, 5 shuffling variants, MNIST & Fashion-MNIST, 20 paired seeds each.",
+    "technologies": [
+      "Python",
+      "Jupyter Notebook"
+    ],
+    "keywords": [
+      "experiment",
+      "machine-learning",
+      "mlp",
+      "mnist",
+      "pytorch"
+    ],
+    "website": "",
+    "sourceCode": "https://github.com/dariandieck/ml-shuffling-regularization",
+    "collaborators": [],
+    "createdAt": "2026-10-29",
+    "updatedAt": "2026-11-30",
+    "order": 3,
+    "include": true
+  },
+  {
     "repo": "F1nnSBK/hyperxiv",
     "name": "hyperxiv",
     "description": "Does AI research on arXiv lead or follow Gartner Hype Cycles? Code, curated data, and analysis for an NLP seminar project at DHBW Ravensburg.",
@@ -62,29 +85,6 @@
     "include": true
   },
   {
-    "repo": "dariandieck/ml-shuffling-regularization",
-    "name": "ml-shuffling-regularization",
-    "description": "Does shuffling the training data help generalize a neural network? A small, deterministic PyTorch experiment: MLP, 5 shuffling variants, MNIST & Fashion-MNIST, 20 paired seeds each.",
-    "technologies": [
-      "Python",
-      "Jupyter Notebook"
-    ],
-    "keywords": [
-      "experiment",
-      "machine-learning",
-      "mlp",
-      "mnist",
-      "pytorch"
-    ],
-    "website": "",
-    "sourceCode": "https://github.com/dariandieck/ml-shuffling-regularization",
-    "collaborators": [],
-    "createdAt": "2026-10-29",
-    "updatedAt": "2026-11-30",
-    "order": 3,
-    "include": true
-  },
-  {
     "repo": "dariandieck/PyQuartet",
     "name": "PyQuartet",
     "description": "A Top Trumps style card game about the Python libraries behind machine learning.",
@@ -100,7 +100,7 @@
       "python-library",
       "top-trumps"
     ],
-    "website": "https://pyquartet.dariandieck.com/",
+    "website": "https://pyquartet.dariandieck.com",
     "sourceCode": "https://github.com/dariandieck/PyQuartet",
     "collaborators": [],
     "createdAt": "2026-11-18",
@@ -211,6 +211,24 @@
     "createdAt": "2026-01-01",
     "updatedAt": "2026-03-03",
     "order": 11,
+    "include": false
+  },
+  {
+    "repo": "dariandieck/dariandieck-portfolio",
+    "name": "dariandieck-portfolio",
+    "description": "My portfolio website, built with React, TypeScript and Vite and hosted on Cloudflare Workers.",
+    "technologies": [
+      "TypeScript",
+      "CSS",
+      "Python"
+    ],
+    "keywords": [],
+    "website": "https://dariandieck.com",
+    "sourceCode": "https://github.com/dariandieck/dariandieck-portfolio",
+    "collaborators": [],
+    "createdAt": "2026-12-20",
+    "updatedAt": "2026-12-21",
+    "order": 12,
     "include": false
   }
 ]
