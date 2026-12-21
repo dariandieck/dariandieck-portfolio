@@ -7,7 +7,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "projects": "node scripts/update-projects.ts",
-    "fonts": "uv run scripts/subset-fonts.py"
+    "fonts": "uv run scripts/fonts.py"
   },
   "dependencies": {
     "react": "^19.3.1",

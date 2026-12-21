@@ -1,5 +1,5 @@
 /* Smaller copies of Instrument Serif and Raleway, made by
-   scripts/subset-fonts.py. index.html preloads them. */
+   scripts/fonts.py. index.html preloads them. */
 
 @font-face {
   font-family: "Instrument Serif";

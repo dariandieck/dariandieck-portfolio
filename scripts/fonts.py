@@ -2,8 +2,8 @@
 # requires-python = ">=3.10"
 # dependencies = ["fonttools>=4.50", "brotli>=1.1"]
 # ///
-"""Makes the fonts in src/fonts smaller: only the characters the page can show,
-and without hinting, which Chrome, Edge, Firefox and Safari hardly use anymore.
+"""Makes the fonts in src/fonts smaller by removing their hinting, which Chrome,
+Edge, Firefox and Safari hardly use anymore. Every character and glyph stays.
 
 Run by hand after changing a font, never in the build. uv installs the packages
 from the block above:
@@ -22,17 +22,6 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "node_modules" / "@fontsource"
 TARGET = ROOT / "src" / "fonts"
-
-# Basic Latin, Latin-1 with the German letters, typographic quotes and dashes,
-# the euro sign and arrows.
-UNICODES = [
-    *range(0x20, 0x7F),
-    *range(0xA0, 0x100),
-    0x131, 0x152, 0x153,
-    0x2013, 0x2014, 0x2018, 0x2019, 0x201A, 0x201C, 0x201D, 0x201E,
-    0x2022, 0x2026, 0x20AC, 0x2122,
-    *range(0x2190, 0x2194),
-]
 
 # Source file, target file, new family name or None to keep it.
 FONTS = [
@@ -60,6 +49,7 @@ for source, target, family in FONTS:
     options = Options()
     options.flavor = "woff2"
     options.hinting = False
+    options.notdef_outline = True  # The box for a missing character.
     options.layout_features = ["*"]  # Keeps lnum for font-variant-numeric.
     options.name_IDs = ["*"]  # Keeps the copyright and the license.
     options.name_languages = ["*"]
@@ -67,7 +57,7 @@ for source, target, family in FONTS:
     # Keeps the date of the original, so an unchanged font gives the same file.
     font = TTFont(SOURCE / source, recalcTimestamp=False)
     subsetter = Subsetter(options)
-    subsetter.populate(unicodes=UNICODES)
+    subsetter.populate(glyphs=font.getGlyphOrder())  # All of them.
     subsetter.subset(font)
     if family:
         rename(font, family)

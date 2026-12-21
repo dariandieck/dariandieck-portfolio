@@ -10,7 +10,7 @@ This is the code of my portfolio website, live at [dariandieck.com](https://dari
 ├── src/
 │   ├── components/    # buttons, links, project entry
 │   ├── data/          # projects.json
-│   ├── fonts/         # smaller copies of Instrument Serif and Raleway
+│   ├── fonts/         # Instrument Serif and Raleway without hinting
 │   ├── lib/           # theme and page transition
 │   ├── pages/         # start page, portfolio, 404
 │   ├── terminal/      # the homemade shell
@@ -24,7 +24,7 @@ This is the code of my portfolio website, live at [dariandieck.com](https://dari
 
 ## Fonts
 
-`src/fonts` holds smaller copies of the fonts, made from the `@fontsource` packages. After changing a font, build them again with [uv](https://docs.astral.sh/uv/):
+`src/fonts` holds smaller copies of the fonts without hinting, made from the `@fontsource` packages. After changing a font, build them again with [uv](https://docs.astral.sh/uv/):
 
 ```sh
 npm run fonts
