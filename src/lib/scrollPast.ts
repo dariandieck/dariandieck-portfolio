@@ -1,9 +1,9 @@
 // How far to scroll on past the end of the page, about three notches of a wheel.
 const THRESHOLD = 300;
 // A finger covers less distance than a wheel.
-const TOUCH_FACTOR = 3;
+export const TOUCH_FACTOR = 3;
 // After this many milliseconds without an event, the next one is a new movement.
-const PAUSE = 200;
+export const PAUSE = 200;
 // How long the progress stays after the last event.
 const RESET = 500;
 // The progress needs at least this long from 0 to 1. Otherwise the page would
@@ -17,10 +17,11 @@ type Options = {
   changePage: () => Promise<void>;
 };
 
-let held = false;
+// While the page changes.
+export let held = false;
 
 // The terminal scrolls its own output.
-const inTerminal = ({ target }: Event) =>
+export const inTerminal = ({ target }: Event) =>
   target instanceof Element && target.closest(".terminal") !== null;
 
 // A trackpad keeps scrolling after the fingers have left it. Without this, that

@@ -1,15 +1,20 @@
-.portfolio {
-  max-width: 80rem;
+.portfolio .content {
+  box-sizing: border-box;
+  max-width: 90rem;
   margin: 0 auto;
   padding: clamp(5rem, 12vw, 9rem) clamp(1.25rem, 6vw, 5rem) 4rem;
+  /* The note at the end has to start below the window. */
+  min-height: 100svh;
 }
 
 /* On narrow pages the text scrolls below the back arrow and the theme switch.
-   Before both of them in #root, so it stays behind them without a z-index. */
+   The text needs something above it while it bounces, that is why all of them have
+   a z-index. This is the first one in #root, so it stays behind the others. */
 @media (max-width: 70rem) {
   #root:has(.portfolio)::before {
     content: "";
     position: fixed;
+    z-index: 1;
     inset: 0 0 auto;
     height: 5rem;
     background: var(--background);
