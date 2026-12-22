@@ -189,14 +189,9 @@ export function Terminal({
   }
 
   return (
-    <section
-      className="terminal"
-      role="dialog"
-      aria-label="Terminal"
-      ref={windowRef}
-    >
+    <dialog className="terminal" open aria-label="Terminal" ref={windowRef}>
       <header className="terminal-bar" {...dragHandlers}>
-        <span>{ready && `${userAndHost}: ${path}`}</span>
+        <p>{ready && `${userAndHost}: ${path}`}</p>
         <button type="button" aria-label="Close terminal" onClick={close}>
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="M3 3L13 13M13 3L3 13" />
@@ -212,18 +207,21 @@ export function Terminal({
           if (!getSelection()?.toString()) inputRef.current?.focus();
         }}
       >
-        <div role="log">
+        <section role="log">
           {(ready ? entries : entries.slice(0, started)).map((entry, i) => (
-            <div className="terminal-line" key={i}>
-              {entry.cwd && (
+            <p className="terminal-line" key={i}>
+              {entry.cwd ? (
                 <>
-                  <Prompt path={entry.cwd} />{" "}
+                  <Prompt path={entry.cwd} /> <kbd>{entry.text}</kbd>
                 </>
+              ) : (
+                <samp>
+                  <Output text={entry.text} />
+                </samp>
               )}
-              {entry.cwd ? entry.text : <Output text={entry.text} />}
-            </div>
+            </p>
           ))}
-        </div>
+        </section>
         <label className="terminal-input">
           {ready && <Prompt path={path} />}
           <span className="terminal-typing">
@@ -262,17 +260,17 @@ export function Terminal({
           {...resizeHandlers(handle)}
         />
       ))}
-    </section>
+    </dialog>
   );
 }
 
 // visitor@dariandieck:/portfolio$, with the same colors as bash on Ubuntu.
 function Prompt({ path }: { path: string }) {
   return (
-    <b>
+    <samp className="terminal-prompt">
       <span className="terminal-user">{userAndHost}</span>:
       <span className="terminal-path">{path}</span>$
-    </b>
+    </samp>
   );
 }
 

@@ -29,11 +29,25 @@ html:has(.home)::-webkit-scrollbar {
   font-size: clamp(1.125rem, 1.5vw, 1.375rem);
 }
 
+.major,
 .build {
-  margin-top: 3.5rem;
   color: var(--muted);
   font-weight: 300;
   font-variant-numeric: lining-nums;
+}
+
+.major {
+  margin-top: 0.25rem;
+}
+
+.about {
+  max-width: 27rem;
+  margin-top: 2rem;
+  text-wrap: balance;
+}
+
+.build {
+  margin-top: 2.5rem;
 }
 
 .actions {
@@ -43,6 +57,7 @@ html:has(.home)::-webkit-scrollbar {
 }
 
 .picture {
+  margin: 0;
   /* Cuts out the corner for the theme switch, which is 5rem wide and high. */
   --corner: calc(5rem - var(--frame));
   clip-path: polygon(

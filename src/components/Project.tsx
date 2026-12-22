@@ -7,37 +7,61 @@ const monthFormat = new Intl.DateTimeFormat("en", {
   timeZone: "UTC",
 });
 
+const Month = ({ date }: { date: string }) => (
+  <time dateTime={date}>{monthFormat.format(new Date(date))}</time>
+);
+
+const Items = ({ className, items }: { className: string; items: string[] }) => (
+  <ul className={className}>
+    {items.map((item) => (
+      <li key={item}>{item}</li>
+    ))}
+  </ul>
+);
+
 export function Project({ project }: { project: ProjectData }) {
-  const start = monthFormat.format(new Date(project.createdAt));
-  const end = monthFormat.format(new Date(project.updatedAt));
+  const { createdAt, updatedAt } = project;
+  const sameMonth = createdAt.slice(0, 7) === updatedAt.slice(0, 7);
 
   return (
-    <li className="project">
-      <h2>{project.name}</h2>
-      <div>
+    <li>
+      <article className="project">
+        <h2>{project.name}</h2>
         {project.description && <p>{project.description}</p>}
         {project.collaborators.length > 0 && (
           <p>Together with {project.collaborators.join(", ")}.</p>
         )}
-        <p className="technologies">{project.technologies.join(", ")}</p>
-        <p className="muted">{start === end ? start : `${start} to ${end}`}</p>
-        {project.keywords.length > 0 && (
-          <p className="muted">{project.keywords.join(", ")}</p>
-        )}
-        <p className="links">
-          {project.website && (
-            <a href={project.website}>{new URL(project.website).host}</a>
-          )}
-          {project.sourceCode && (
-            <a
-              href={project.sourceCode}
-              aria-label={`${project.name} source code`}
-            >
-              Source code
-            </a>
+        <Items className="technologies" items={project.technologies} />
+        <p className="muted">
+          <Month date={createdAt} />
+          {!sameMonth && (
+            <>
+              {" to "}
+              <Month date={updatedAt} />
+            </>
           )}
         </p>
-      </div>
+        {project.keywords.length > 0 && (
+          <Items className="keywords muted" items={project.keywords} />
+        )}
+        <ul className="links">
+          {project.website && (
+            <li>
+              <a href={project.website}>{new URL(project.website).host}</a>
+            </li>
+          )}
+          {project.sourceCode && (
+            <li>
+              <a
+                href={project.sourceCode}
+                aria-label={`${project.name} source code`}
+              >
+                Source code
+              </a>
+            </li>
+          )}
+        </ul>
+      </article>
     </li>
   );
 }

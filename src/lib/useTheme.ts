@@ -1,12 +1,15 @@
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 export type Theme = "light" | "dark";
 
-// The initial theme is set in index.html, before the first paint.
+// The initial theme is set in index.html, before the first paint. The build does
+// not know it, so it writes the light one and the browser corrects that.
 export function useTheme() {
-  const [theme, setState] = useState<Theme>(
-    document.documentElement.dataset.theme === "dark" ? "dark" : "light",
-  );
+  const [theme, setState] = useState<Theme>("light");
+
+  useLayoutEffect(() => {
+    if (document.documentElement.dataset.theme === "dark") setState("dark");
+  }, []);
 
   function setTheme(next: Theme) {
     document.documentElement.dataset.theme = next;

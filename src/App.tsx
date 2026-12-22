@@ -1,5 +1,6 @@
 import { type ComponentType, useEffect, useRef, useState } from "react";
 import { ThemeToggle } from "./components/ThemeToggle";
+import { findPage } from "./data/pages.ts";
 import { useTheme } from "./lib/useTheme";
 import { Home } from "./pages/Home";
 import { NotFound } from "./pages/NotFound";
@@ -18,10 +19,11 @@ function preloadTerminal() {
   else setTimeout(load, 1000);
 }
 
-const currentPage = () => location.pathname.replace(/\/$/, "") || "/";
+export const currentPage = () => location.pathname.replace(/\/$/, "") || "/";
 
-export function App() {
-  const [path, setPath] = useState(currentPage);
+// The build has no address bar, so the first page comes from outside.
+export function App({ firstPath }: { firstPath: string }) {
+  const [path, setPath] = useState(firstPath);
   const [theme, setTheme] = useTheme();
   const [Terminal, setTerminal] =
     useState<ComponentType<TerminalProps> | null>(null);
@@ -32,6 +34,10 @@ export function App() {
     addEventListener("load", preloadTerminal, { once: true });
     return () => removeEventListener("load", preloadTerminal);
   }, []);
+
+  useEffect(() => {
+    document.title = findPage(path).title;
+  }, [path]);
 
   // The browser's back and forward buttons.
   useEffect(() => {

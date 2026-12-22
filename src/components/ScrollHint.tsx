@@ -15,7 +15,7 @@ type Props = {
 // way. Below the page with "down", with "up" it comes in from the top while
 // scrolling.
 export function ScrollHint({ direction, to, navigate, children }: Props) {
-  const hintRef = useRef<HTMLDivElement>(null);
+  const hintRef = useRef<HTMLElement>(null);
   const up = direction === "up";
 
   useEffect(
@@ -34,21 +34,25 @@ export function ScrollHint({ direction, to, navigate, children }: Props) {
 
   // With the keyboard there is the back arrow instead of the hidden hint.
   return (
-    <div className={`scroll-hint ${direction}`} ref={hintRef} aria-hidden={up}>
+    <nav
+      className={`scroll-hint ${direction}`}
+      ref={hintRef}
+      aria-label="Next page"
+      aria-hidden={up}
+    >
       <PageLink
         to={to}
         navigate={navigate}
         back={up}
         tabIndex={up ? -1 : undefined}
       >
-        <span className="label">{children}</span>
+        {children}
         {!up && (
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="M8 2V13M3.5 8.5L8 13L12.5 8.5" />
           </svg>
         )}
-        <span className="progress" />
       </PageLink>
-    </div>
+    </nav>
   );
 }

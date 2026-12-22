@@ -1,9 +1,14 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import { App } from "./App";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import { App, currentPage } from "./App";
 
-createRoot(document.getElementById("root")!).render(
+const root = document.getElementById("root")!;
+const app = (
   <StrictMode>
-    <App />
-  </StrictMode>,
+    <App firstPath={currentPage()} />
+  </StrictMode>
 );
+
+// Only the build writes the page into the HTML, the dev server does not.
+if (root.childElementCount > 0) hydrateRoot(root, app);
+else createRoot(root).render(app);

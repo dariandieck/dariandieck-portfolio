@@ -24,7 +24,7 @@
   }
 }
 
-.portfolio header {
+.portfolio .content > header {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -60,13 +60,13 @@
   translate: 0.15em -0.15em;
 }
 
-.portfolio ul {
+.portfolio .content > ul {
   margin: clamp(2.5rem, 6vw, 5rem) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.portfolio footer {
+.portfolio .content > footer {
   padding-top: 1.75rem;
   border-top: 1px solid var(--line);
   transition: border-color 0.4s;

@@ -41,7 +41,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.scroll-hint a:hover .label {
+.scroll-hint a:hover {
   text-decoration: underline;
   text-underline-offset: 0.1em;
 }
@@ -67,7 +67,8 @@
   }
 }
 
-.scroll-hint .progress {
+.scroll-hint a::after {
+  content: "";
   width: 6rem;
   height: 1px;
   background: linear-gradient(var(--text), var(--text)) no-repeat var(--line);

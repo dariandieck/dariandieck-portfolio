@@ -17,12 +17,12 @@ type Props = {
 
 export function Portfolio({ navigate, openTerminal }: Props) {
   return (
-    <main className="portfolio">
+    <>
       <BackArrow navigate={navigate} />
-      <BouncyEnd openTerminal={openTerminal}>
-        <div className="content">
+      <BouncyEnd className="portfolio" openTerminal={openTerminal}>
+        <section className="content" aria-labelledby="portfolio-title">
           <header>
-            <h1>portfolio</h1>
+            <h1 id="portfolio-title">portfolio</h1>
             <a
               className="github-link"
               href="https://github.com/dariandieck"
@@ -48,11 +48,11 @@ export function Portfolio({ navigate, openTerminal }: Props) {
               </svg>
             </button>
           </footer>
-        </div>
+        </section>
       </BouncyEnd>
       <ScrollHint direction="up" to="/" navigate={navigate}>
         scroll up to go back
       </ScrollHint>
-    </main>
+    </>
   );
 }
