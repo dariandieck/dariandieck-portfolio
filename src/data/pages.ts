@@ -1,0 +1,38 @@
+export type Page = {
+  path: string;
+  // Cloudflare only answers with status 200 if there is a file for the address,
+  // and sends 404.html for all others.
+  file: string;
+  title: string;
+  // For search engines and the preview of shared links.
+  description: string;
+};
+
+export const home: Page = {
+  path: "/",
+  file: "index.html",
+  title: "Darian Dieck",
+  // Also the text on the start page.
+  description:
+    "I work on AI, machine learning and empirical research, mostly with Python and PyTorch. In short: I try things out and see what works.",
+};
+
+const portfolio: Page = {
+  path: "/portfolio",
+  file: "portfolio.html",
+  title: "Portfolio | Darian Dieck",
+  description:
+    "What I have built so far: machine learning experiments, a study of AI hype, a card game about Python libraries and a stream deck made from an old phone.",
+};
+
+const notFound: Page = {
+  path: "/404",
+  file: "404.html",
+  title: "Page not found | Darian Dieck",
+  description: "This page does not exist.",
+};
+
+export const pages = [home, portfolio, notFound];
+
+export const findPage = (path: string) =>
+  pages.find((page) => page.path === path) ?? notFound;

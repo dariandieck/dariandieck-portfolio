@@ -1,5 +1,6 @@
 import { type ComponentType, useEffect, useRef, useState } from "react";
 import { ThemeToggle } from "./components/ThemeToggle";
+import { findPage } from "./data/pages.ts";
 import { useTheme } from "./lib/useTheme";
 import { Home } from "./pages/Home";
 import { NotFound } from "./pages/NotFound";
@@ -33,6 +34,10 @@ export function App({ firstPath }: { firstPath: string }) {
     addEventListener("load", preloadTerminal, { once: true });
     return () => removeEventListener("load", preloadTerminal);
   }, []);
+
+  useEffect(() => {
+    document.title = findPage(path).title;
+  }, [path]);
 
   // The browser's back and forward buttons.
   useEffect(() => {

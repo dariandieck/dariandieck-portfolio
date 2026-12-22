@@ -5,15 +5,9 @@ import { rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { build, type Plugin } from "vite";
+import { pages } from "../src/data/pages.ts";
 
-// Cloudflare only answers with status 200 if there is a file for the address, and
-// sends 404.html for all others.
-const PAGES = [
-  { path: "/", file: "index.html" },
-  { path: "/portfolio", file: "portfolio.html" },
-  { path: "/404", file: "404.html" },
-];
-
+const HEAD = "<!--head-->";
 const BODY = "<!--page-->";
 // Inside node_modules, so the code in there finds React.
 const OUT_DIR = resolve("node_modules/.prerender");
@@ -48,13 +42,17 @@ export function prerender(define: Record<string, string>): Plugin {
       const index = bundle["index.html"];
       if (index?.type !== "asset") throw new Error("index.html is missing");
       const template = String(index.source);
-      if (!template.includes(BODY)) throw new Error(`${BODY} is missing`);
+      for (const mark of [HEAD, BODY]) {
+        if (!template.includes(mark)) throw new Error(`${mark} is missing`);
+      }
       try {
-        const { renderPage } = await loadRenderer(define);
-        for (const { path, file } of PAGES) {
-          const source = template.replace(BODY, () => renderPage(path));
-          if (file === "index.html") index.source = source;
-          else this.emitFile({ type: "asset", fileName: file, source });
+        const { renderHead, renderPage } = await loadRenderer(define);
+        for (const page of pages) {
+          const source = template
+            .replace(HEAD, () => renderHead(page))
+            .replace(BODY, () => renderPage(page));
+          if (page.file === "index.html") index.source = source;
+          else this.emitFile({ type: "asset", fileName: page.file, source });
         }
       } finally {
         await rm(OUT_DIR, { recursive: true, force: true });
