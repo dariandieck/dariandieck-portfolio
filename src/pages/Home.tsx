@@ -16,7 +16,12 @@ export function Home({ navigate, openTerminal }: Props) {
           <hgroup>
             <h1 data-terminal-avoid>Darian Dieck</h1>
             <p className="study">Dual study program @ DHBW Ravensburg</p>
+            <p className="major">Data Science &amp; AI</p>
           </hgroup>
+          <p className="about">
+            I work on AI, machine learning and empirical research, mostly with
+            Python and PyTorch. In short: I try things out and see what works.
+          </p>
           <p className="build">build {__COMMIT_HASH__}</p>
           <nav className="actions" aria-label="Main">
             <PortfolioButton navigate={navigate} />

@@ -4,7 +4,7 @@
 - Personal portfolio / business card website at `dariandieck.com`, hosted on Cloudflare.
 
 ## Status
-- Done: minimal setup (Vite, React, TypeScript), start page with name, study program, build hash and theme switch; `/portfolio` lists the projects; scrolling on at the end of the start page leads to it, and back at its top; unknown addresses get a 404 page; `dariandieck.com` serves this repo
+- Done: minimal setup (Vite, React, TypeScript), start page with name, study program, a short text, build hash and theme switch; `/portfolio` lists the projects; scrolling on at the end of the start page leads to it, and back at its top; unknown addresses get a 404 page; `dariandieck.com` serves this repo
 - Open: photo on the right half of the start page
 
 ## Decisions & Rules
