@@ -1,3 +1,4 @@
+import { home } from "../data/pages.ts";
 import { projects, type Project } from "../data/projects.ts";
 
 // The file system of the terminal. Directories are the pages of this site and
@@ -26,8 +27,14 @@ const nodes = new Map<string, Node>([
     "/about.txt",
     {
       type: "file",
-      modified: "2026-12-20",
-      content: ["Darian Dieck", "Dual study program @ DHBW Ravensburg"],
+      modified: "2026-12-23",
+      content: [
+        "Darian Dieck",
+        "Dual study program @ DHBW Ravensburg",
+        "Data Science & AI",
+        "",
+        home.description,
+      ],
     },
   ],
   [
