@@ -1,4 +1,5 @@
 import { BackArrow } from "../components/BackArrow";
+import { BouncyEnd } from "../components/BouncyEnd";
 import { Project } from "../components/Project";
 import { ScrollHint } from "../components/ScrollHint";
 import { projects } from "../data/projects.ts";
@@ -13,33 +14,37 @@ export function Portfolio({ navigate }: { navigate: (path: string) => void }) {
   return (
     <main className="portfolio">
       <BackArrow navigate={navigate} />
-      <header>
-        <h1>portfolio</h1>
-        <a
-          className="github-link"
-          href="https://github.com/dariandieck"
-          target="_blank"
-          rel="noreferrer"
-        >
-          github
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M4 12L12 4M5.5 4H12V10.5" />
-          </svg>
-        </a>
-      </header>
-      <ul>
-        {projects.map((project) => (
-          <Project key={project.repo} project={project} />
-        ))}
-      </ul>
-      <footer>
-        <button className="top-link" type="button" onClick={scrollToTop}>
-          Back to top
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M8 14V3M3.5 7.5L8 3L12.5 7.5" />
-          </svg>
-        </button>
-      </footer>
+      <BouncyEnd>
+        <div className="content">
+          <header>
+            <h1>portfolio</h1>
+            <a
+              className="github-link"
+              href="https://github.com/dariandieck"
+              target="_blank"
+              rel="noreferrer"
+            >
+              github
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M4 12L12 4M5.5 4H12V10.5" />
+              </svg>
+            </a>
+          </header>
+          <ul>
+            {projects.map((project) => (
+              <Project key={project.repo} project={project} />
+            ))}
+          </ul>
+          <footer>
+            <button className="top-link" type="button" onClick={scrollToTop}>
+              Back to top
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 14V3M3.5 7.5L8 3L12.5 7.5" />
+              </svg>
+            </button>
+          </footer>
+        </div>
+      </BouncyEnd>
       <ScrollHint direction="up" to="/" navigate={navigate}>
         scroll up to go back
       </ScrollHint>
