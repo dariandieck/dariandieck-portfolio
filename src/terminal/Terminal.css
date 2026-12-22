@@ -11,10 +11,13 @@
   height: min(22rem, 60svh);
   max-width: 100vw;
   max-height: 100svh;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--muted);
   background: var(--background);
+  color: inherit;
   box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.3);
   font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
   font-size: 0.875rem;
@@ -54,7 +57,7 @@
   cursor: grabbing;
 }
 
-.terminal-bar span {
+.terminal-bar p {
   grid-column: 2;
   overflow: hidden;
   font-size: 0.8125rem;
@@ -167,9 +170,12 @@
   overflow-wrap: anywhere;
 }
 
-.terminal b {
+.terminal :is(samp, kbd) {
+  font: inherit;
+}
+
+.terminal-prompt {
   color: var(--muted);
-  font-weight: inherit;
 }
 
 .terminal a {

@@ -187,10 +187,10 @@ export function Snake({ exit }: ProgramProps) {
       </div>
       {/* The buttons must not take the focus, the game would stop. */}
       <p onMouseDown={(event) => event.preventDefault()}>
-        <span>
+        <output>
           {game?.over ? "Game over. " : ""}
           Score {score}, best {best}
-        </span>
+        </output>
         {game?.over && (
           <button type="button" tabIndex={-1} onClick={restart}>
             Enter: again

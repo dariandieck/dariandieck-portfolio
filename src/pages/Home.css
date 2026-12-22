@@ -43,6 +43,7 @@ html:has(.home)::-webkit-scrollbar {
 }
 
 .picture {
+  margin: 0;
   /* Cuts out the corner for the theme switch, which is 5rem wide and high. */
   --corner: calc(5rem - var(--frame));
   clip-path: polygon(

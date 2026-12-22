@@ -52,7 +52,7 @@ export function useWindow(
   path: string,
   outputRef: RefObject<HTMLElement | null>,
 ) {
-  const windowRef = useRef<HTMLElement>(null);
+  const windowRef = useRef<HTMLDialogElement>(null);
   const position = useRef({ x: 0, y: 0 });
 
   // The window may leave the page on every side but the top, where its bar would

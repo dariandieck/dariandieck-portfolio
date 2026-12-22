@@ -1,6 +1,6 @@
 import type { Stage } from "../shell";
 
-const PARTS = "h1, h2, p, a, button, .picture";
+const PARTS = "h1, h2, p, a, button, .picture, .project ul";
 
 const wait = (time: number) =>
   new Promise((resolve) => setTimeout(resolve, time));

@@ -3,11 +3,19 @@
   border-top: 1px solid var(--line);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1rem 3rem;
+  /* One row for each of the up to 6 lines beside the name. The last one takes the
+     rest, so a long name does not pull the lines apart. */
+  grid-template-rows: repeat(6, auto) 1fr;
+  column-gap: 3rem;
   transition: border-color 0.4s;
 }
 
+.project > * {
+  grid-column: 2;
+}
+
 .project h2 {
+  grid-area: 1 / 1 / -1;
   margin: 0;
   font-family: "Instrument Serif", serif;
   font-size: clamp(2rem, 3.5vw, 3.25rem);
@@ -15,6 +23,20 @@
   line-height: 1;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
+}
+
+.project ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project :is(.technologies, .keywords) li {
+  display: inline;
+}
+
+.project :is(.technologies, .keywords) li:not(:last-child)::after {
+  content: ", ";
 }
 
 .project .technologies {
@@ -40,6 +62,10 @@
 
 @media (max-width: 45rem) {
   .project {
-    grid-template-columns: minmax(0, 1fr);
+    display: block;
+  }
+
+  .project h2 {
+    margin-bottom: 1rem;
   }
 }
