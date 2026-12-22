@@ -13,11 +13,13 @@ export const renderPage = ({ path }: Page) =>
   );
 
 // What differs from page to page in the head, the rest is in index.html.
-export const renderHead = ({ path, title, description }: Page) =>
+export const renderHead = ({ path, url, title, description }: Page) =>
   renderToStaticMarkup(
     <>
       <title>{title}</title>
       <meta name="description" content={description} />
+      {url && <link rel="canonical" href={url} />}
+      {url && <meta property="og:url" content={url} />}
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       {path === "/" && (

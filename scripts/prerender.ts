@@ -9,6 +9,14 @@ import { pages } from "../src/data/pages.ts";
 
 const HEAD = "<!--head-->";
 const BODY = "<!--page-->";
+const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${pages
+  .filter(({ url }) => url)
+  .map(({ url }) => `  <url><loc>${url}</loc></url>`)
+  .join("\n")}
+</urlset>
+`;
 // Inside node_modules, so the code in there finds React.
 const OUT_DIR = resolve("node_modules/.prerender");
 
@@ -54,6 +62,11 @@ export function prerender(define: Record<string, string>): Plugin {
           if (page.file === "index.html") index.source = source;
           else this.emitFile({ type: "asset", fileName: page.file, source });
         }
+        this.emitFile({
+          type: "asset",
+          fileName: "sitemap.xml",
+          source: SITEMAP,
+        });
       } finally {
         await rm(OUT_DIR, { recursive: true, force: true });
       }

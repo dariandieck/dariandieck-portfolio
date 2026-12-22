@@ -3,6 +3,9 @@ export type Page = {
   // Cloudflare only answers with status 200 if there is a file for the address,
   // and sends 404.html for all others.
   file: string;
+  // The official address for search engines. Pages without one stay out of the
+  // sitemap.
+  url?: string;
   title: string;
   // For search engines and the preview of shared links.
   description: string;
@@ -11,6 +14,7 @@ export type Page = {
 export const home: Page = {
   path: "/",
   file: "index.html",
+  url: "https://dariandieck.com/",
   title: "Darian Dieck",
   // Also the text on the start page.
   description:
@@ -20,6 +24,7 @@ export const home: Page = {
 const portfolio: Page = {
   path: "/portfolio",
   file: "portfolio.html",
+  url: "https://dariandieck.com/portfolio",
   title: "Portfolio | Darian Dieck",
   description:
     "What I have built so far: machine learning experiments, a study of AI hype, a card game about Python libraries and a stream deck made from an old phone.",
