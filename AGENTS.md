@@ -5,7 +5,7 @@
 
 ## Status
 - Done: minimal setup (Vite, React, TypeScript), start page with name, study program, a short text, build hash and theme switch; `/portfolio` lists the projects; scrolling on at the end of the start page leads to it, and back at its top; unknown addresses get a 404 page; `dariandieck.com` serves this repo
-- Open: photo on the right half of the start page
+- Open: photo on the right half of the start page; LinkedIn profile, as soon as it exists: add its address to `sameAs` in `src/data/person.ts`
 
 ## Decisions & Rules
 - Deploy by push to `main` via Workers Builds, instead of manual `wrangler deploy`.
@@ -26,5 +26,6 @@
 - End of the portfolio (`src/lib/bounceAtEnd.ts`, `src/components/BouncyEnd.tsx`): the page stops at "Back to top" as usual. Only about 15 notches of further scrolling bring in "you have reached the end", as a surprise, so there is no hint before. From then on the page bounces, from the 4th time on the notes change, and the last one has a button for the terminal. All of it goes away when it is out of view.
 - The build writes the finished pages into the HTML (`scripts/prerender.ts`) and React takes them over in the browser, instead of an empty `root`, because many AI crawlers do not run JavaScript. So components must not read `location`, `document` or `window` while rendering, only in effects and handlers. The dev server does not prerender, check with `npm run build` and `npx wrangler dev`.
 - The description of the start page is also its visible text, so both are changed in `src/data/pages.ts`. Descriptions stay below about 160 characters, search engines cut off the rest.
+- Structured data: `src/data/person.ts` describes the user as `Person` (JSON-LD), only on the start page. Every public profile belongs into `sameAs`.
 - Markup: the element that fits the meaning (`nav`, `article`, `time`, lists), instead of `div` and `span`, for search engines and screen readers. Only where none fits, for example the game board of snake or colored parts of the prompt in the terminal, they stay. Commas between list items and decoration come from CSS.
 - Pages are picked by path in `src/App.tsx`, instead of a router library. A new page also needs an entry in `src/data/pages.ts` with its title and description, otherwise Cloudflare answers with a 404 (`404-page` instead of `single-page-application`, because that sent status 200 for every address).
