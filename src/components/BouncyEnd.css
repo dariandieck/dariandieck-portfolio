@@ -14,4 +14,64 @@
   font-size: 1.5rem;
   line-height: 1;
   text-align: center;
+  gap: 0.75rem;
+}
+
+/* As high as the button, so the text stays where it is when that appears. */
+.end-note p {
+  line-height: 2rem;
+}
+
+.end-note .terminal-button {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+}
+
+.end-note .terminal-button svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.end-note .pointer {
+  --turn: 0deg;
+  flex: none;
+  width: 1.5rem;
+  height: 2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  animation: end-note-pointer 1.6s ease-in-out infinite;
+}
+
+/* Along the direction it points to. */
+@keyframes end-note-pointer {
+  0%,
+  100% {
+    transform: rotate(var(--turn)) translateX(-0.2rem);
+  }
+
+  50% {
+    transform: rotate(var(--turn)) translateX(0.2rem);
+  }
+}
+
+@media (max-width: 45rem) {
+  .end-note {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
+  }
+
+  .end-note .pointer {
+    --turn: 90deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .end-note .pointer {
+    transform: rotate(var(--turn));
+    animation: none;
+  }
 }

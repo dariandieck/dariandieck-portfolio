@@ -87,7 +87,10 @@ export function App() {
           openTerminal={() => void openTerminal()}
         />
       ) : path === "/portfolio" ? (
-        <Portfolio navigate={navigate} />
+        <Portfolio
+          navigate={navigate}
+          openTerminal={() => void openTerminal()}
+        />
       ) : (
         <NotFound navigate={navigate} />
       )}

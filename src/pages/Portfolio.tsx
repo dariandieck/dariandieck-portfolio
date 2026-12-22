@@ -10,11 +10,16 @@ function scrollToTop() {
   scrollTo({ top: 0, behavior: reduce ? "instant" : "smooth" });
 }
 
-export function Portfolio({ navigate }: { navigate: (path: string) => void }) {
+type Props = {
+  navigate: (path: string) => void;
+  openTerminal: () => void;
+};
+
+export function Portfolio({ navigate, openTerminal }: Props) {
   return (
     <main className="portfolio">
       <BackArrow navigate={navigate} />
-      <BouncyEnd>
+      <BouncyEnd openTerminal={openTerminal}>
         <div className="content">
           <header>
             <h1>portfolio</h1>
