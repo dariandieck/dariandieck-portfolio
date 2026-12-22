@@ -41,9 +41,9 @@ html:has(.home)::-webkit-scrollbar {
 }
 
 .about {
-  max-width: 26rem;
+  max-width: 27rem;
   margin-top: 2rem;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .build {
