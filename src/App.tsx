@@ -18,10 +18,11 @@ function preloadTerminal() {
   else setTimeout(load, 1000);
 }
 
-const currentPage = () => location.pathname.replace(/\/$/, "") || "/";
+export const currentPage = () => location.pathname.replace(/\/$/, "") || "/";
 
-export function App() {
-  const [path, setPath] = useState(currentPage);
+// The build has no address bar, so the first page comes from outside.
+export function App({ firstPath }: { firstPath: string }) {
+  const [path, setPath] = useState(firstPath);
   const [theme, setTheme] = useTheme();
   const [Terminal, setTerminal] =
     useState<ComponentType<TerminalProps> | null>(null);
