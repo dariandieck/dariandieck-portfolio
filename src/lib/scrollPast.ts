@@ -8,7 +8,7 @@ export const PAUSE = 200;
 const RESET = 500;
 // The progress needs at least this long from 0 to 1. Otherwise the page would
 // change in a flash when somebody scrolls quickly.
-const FILL_TIME = 300;
+const FILL_TIME = 220;
 
 type Options = {
   direction: "down" | "up";
