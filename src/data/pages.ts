@@ -17,11 +17,12 @@ export const home: Page = {
   url: "https://dariandieck.com/",
   title: "Darian Dieck",
   description:
-    "I work on AI, machine learning and empirical research, mostly with Python and PyTorch.",
+    "Darian Dieck, Data Science & AI student at DHBW Ravensburg. I work on machine learning and empirical research.",
 };
 
-// The text on the start page. Search engines only get the first sentence.
-export const about = `${home.description} Or in other words: I try things out and see what works.`;
+// The text on the start page.
+export const about =
+  "I work on AI, machine learning and empirical research, mostly with Python and PyTorch. Or in other words: I try things out and see what works.";
 
 const portfolio: Page = {
   path: "/portfolio",
