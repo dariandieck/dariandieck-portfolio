@@ -5,7 +5,7 @@
 
 ## Status
 - Done: minimal setup (Vite, React, TypeScript), start page with name, study program, a short text, build hash and theme switch; `/portfolio` lists the projects; scrolling on at the end of the start page leads to it, and back at its top; unknown addresses get a 404 page; `dariandieck.com` serves this repo
-- Open: photo on the right half of the start page; LinkedIn profile, as soon as it exists: add its address to `sameAs` in `src/data/person.ts`
+- Open: photo on the right half of the start page; LinkedIn profile, as soon as it exists: add its address to `sameAs` in `src/data/person.ts`; on laptop trackpads the momentum after a swipe fills the scroll line and changes the page by mistake, in both directions, and the check for a new movement in `scrollPast.ts` does not prevent it
 
 ## Decisions & Rules
 - Deploy by push to `main` via Workers Builds, instead of manual `wrangler deploy`.
