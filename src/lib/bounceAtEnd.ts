@@ -50,6 +50,8 @@ export function bounceAtEnd({ content, onCount }: Options) {
   let touchY = 0;
   let touching = false;
   let touchDone = false;
+  // A finger brought in the note, but the page has not scrolled to it yet.
+  let arriving = false;
 
   const atEnd = () => scrollY + innerHeight >= page.scrollHeight - 1;
 
@@ -93,7 +95,8 @@ export function bounceAtEnd({ content, onCount }: Options) {
 
   // Whoever comes back later starts from the beginning.
   function hideOutOfView() {
-    if (!count || offset) return;
+    if (atEnd()) arriving = false;
+    if (!count || offset || arriving) return;
     const top = content.lastElementChild!.getBoundingClientRect().top;
     if (top >= innerHeight || scrollY <= 0) setCount(0);
   }
@@ -114,12 +117,20 @@ export function bounceAtEnd({ content, onCount }: Options) {
     startSwinging();
   }
 
+  // Without the jump of showNote: Safari on the iPhone scrolls and moves the
+  // content in different frames, so the page would flicker up and down.
+  function showNoteByTouch() {
+    setCount(1);
+    pulled = 0;
+    arriving = true;
+  }
+
   // Before there is a note.
-  function pull(distance: number) {
+  function pull(distance: number, show = showNote) {
     const now = performance.now();
     pulled = (now - lastPush > RESET ? 0 : pulled) + distance;
     lastPush = now;
-    if (pulled >= THRESHOLD) showNote();
+    if (pulled >= THRESHOLD) show();
   }
 
   function countBounce(newMovement: boolean) {
@@ -173,7 +184,7 @@ export function bounceAtEnd({ content, onCount }: Options) {
   function handleTouchStart(event: TouchEvent) {
     touchY = event.touches[0].clientY;
     startedAtEnd = atEnd();
-    touchDone = false;
+    touchDone = arriving = false;
   }
 
   function handleTouchMove(event: TouchEvent) {
@@ -187,7 +198,7 @@ export function bounceAtEnd({ content, onCount }: Options) {
     if (touchDone) return;
     if (!count) {
       if (!startedAtEnd) return;
-      pull(distance * TOUCH_FACTOR);
+      pull(distance * TOUCH_FACTOR, showNoteByTouch);
       // The finger that brought in the note does not move it yet.
       touchDone = count > 0;
       return;
@@ -204,6 +215,10 @@ export function bounceAtEnd({ content, onCount }: Options) {
   }
 
   function handleTouchEnd() {
+    if (arriving) {
+      const behavior = reduce.matches ? "instant" : "smooth";
+      scrollTo({ top: page.scrollHeight, behavior });
+    }
     if (!touching) return;
     touching = false;
     startSwinging();
