@@ -159,7 +159,7 @@
 .terminal-output {
   flex: 1;
   padding: 0.75rem;
-  overflow-y: auto;
+  overflow: hidden auto;
   overscroll-behavior: contain;
   cursor: text;
 }
@@ -168,6 +168,14 @@
   min-height: 1.5em;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* Fills every line to its end like a real terminal, instead of moving a whole
+   word to the next one. */
+.terminal-line.typed {
+  white-space: break-spaces;
+  word-break: break-all;
+  line-break: anywhere;
 }
 
 .terminal :is(samp, kbd) {
@@ -190,36 +198,55 @@
 }
 
 .terminal-input {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 1ch;
-}
-
-.terminal-typing {
   position: relative;
-  flex: 1;
-  min-width: 8rem;
-  overflow: hidden;
+  display: block;
 }
 
-/* What is typed during the start shows up together with the prompt. */
-.terminal-typing .waiting {
-  opacity: 0;
+/* Only takes the input, the text below it is the visible one. */
+.terminal-input textarea {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  display: block;
+  overflow: hidden;
+  resize: none;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  color: transparent;
+  caret-color: transparent;
+  font: inherit;
+  white-space: inherit;
+  word-break: inherit;
+  line-break: inherit;
+}
+
+.terminal-input textarea::selection {
+  background: color-mix(in srgb, var(--path) 40%, transparent);
+  color: transparent;
+}
+
+.terminal-cell {
+  position: relative;
 }
 
 /* A block like in a real terminal: it blinks and inverts the letter below, and
    is only an outline while the terminal is not in use. */
 .terminal-cursor {
   position: absolute;
-  top: 0.1em;
-  bottom: 0.1em;
+  inset: 0 auto 0 0;
   box-sizing: border-box;
   width: 1ch;
   border: 1px solid var(--muted);
   pointer-events: none;
 }
 
-input:focus + .terminal-cursor {
+.terminal-input:focus-within .terminal-cursor {
   border: 0;
   background: #fff;
   mix-blend-mode: difference;
@@ -233,23 +260,9 @@ input:focus + .terminal-cursor {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  input:focus + .terminal-cursor {
+  .terminal-input:focus-within .terminal-cursor {
     animation: none;
   }
-}
-
-.terminal-input input {
-  width: 100%;
-  box-sizing: border-box;
-  /* Room for the cursor behind the last letter. */
-  padding: 0 1ch 0 0;
-  display: block;
-  border: 0;
-  caret-color: transparent;
-  outline: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
 }
 
 @media (max-width: 45rem) {
