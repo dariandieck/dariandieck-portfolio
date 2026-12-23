@@ -38,6 +38,9 @@ type Entry = { cwd?: string; text: string };
 // prompt comes with the last one, and with it what was typed until then.
 const START = [350, 600, 1500];
 
+// Longer commands are cut off. Very long ones would freeze the page.
+const MAX_LENGTH = 256;
+
 export function Terminal({
   path,
   navigate,
@@ -168,7 +171,7 @@ export function Terminal({
     // With an empty line Tab moves on as usual, so the keyboard is not trapped.
     if (key === "Tab" && !event.shiftKey && input !== "") {
       const completed = complete(input, path);
-      setInput(completed.input);
+      if (completed.input.length <= MAX_LENGTH) setInput(completed.input);
       if (completed.input === input && completed.options.length > 0) {
         print(
           { cwd: path, text: input },
@@ -229,6 +232,7 @@ export function Terminal({
               ref={inputRef}
               className={ready ? undefined : "waiting"}
               value={input}
+              maxLength={MAX_LENGTH}
               onChange={(event) => setInput(event.target.value)}
               onKeyDown={handleKeyDown}
               onSelect={updateCaret}
