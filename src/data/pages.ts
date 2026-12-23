@@ -30,7 +30,7 @@ const portfolio: Page = {
   url: "https://dariandieck.com/portfolio",
   title: "Portfolio | Darian Dieck",
   description:
-    "What I have built so far: machine learning experiments, a study of AI hype, a card game about Python libraries and a stream deck made from an old phone.",
+    "Projects by Darian Dieck: machine learning experiments, a study of AI hype and a stream deck written in Rust.",
 };
 
 const notFound: Page = {
