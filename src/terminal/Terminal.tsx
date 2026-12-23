@@ -60,12 +60,13 @@ export function Terminal({
   const [history, setHistory] = useState<string[]>([]);
   // Position in the history, history.length is the new line.
   const [recalled, setRecalled] = useState(0);
-  const [caret, setCaret] = useState({ at: 0, scrolled: 0 });
+  const [caret, setCaret] = useState(0);
   const [Program, setProgram] = useState<ComponentType<ProgramProps> | null>(
     null,
   );
   const busy = useRef(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const typedRef = useRef<HTMLElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
   const { windowRef, dragHandlers, resizeHandlers } = useWindow(
     path,
@@ -89,16 +90,32 @@ export function Terminal({
 
   useLayoutEffect(() => {
     outputRef.current?.scrollTo(0, outputRef.current.scrollHeight);
-  }, [entries, path, Program]);
+  }, [entries, path, input, Program]);
 
   // Follows the real caret, which is hidden behind the block cursor.
   function updateCaret() {
-    const line = inputRef.current;
-    if (line) {
-      setCaret({ at: line.selectionEnd ?? 0, scrolled: line.scrollLeft });
-    }
+    setCaret(inputRef.current?.selectionEnd ?? 0);
   }
   useLayoutEffect(updateCaret, [input]);
+
+  // The input lies on top of the visible text and starts at the same place, so
+  // clicks and selections hit the right letters.
+  useLayoutEffect(() => {
+    const line = inputRef.current;
+    if (!line) return;
+    const align = () => {
+      const typed = typedRef.current;
+      const first = typed?.parentElement?.firstElementChild as HTMLElement;
+      if (!typed) return;
+      // On narrow windows the prompt alone can take more than one line.
+      line.style.paddingTop = `${typed.offsetTop - first.offsetTop}px`;
+      line.style.textIndent = `${typed.offsetLeft}px`;
+    };
+    align();
+    const observer = new ResizeObserver(align);
+    observer.observe(line);
+    return () => observer.disconnect();
+  }, [path, ready]);
 
   const print = (...added: Entry[]) => setEntries((old) => [...old, ...added]);
 
@@ -159,13 +176,15 @@ export function Terminal({
     setInput(history[next] ?? "");
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     const { key, ctrlKey } = event;
     if (!ready && key !== "Escape") {
       // Only collects text. Nobody sees where Tab and the arrows would move to.
-      if ((key === "Tab" && input !== "") || key.startsWith("Arrow")) {
-        event.preventDefault();
-      }
+      const ignored =
+        key === "Enter" ||
+        key.startsWith("Arrow") ||
+        (key === "Tab" && input !== "");
+      if (ignored) event.preventDefault();
       return;
     }
     // With an empty line Tab moves on as usual, so the keyboard is not trapped.
@@ -191,6 +210,10 @@ export function Terminal({
     event.preventDefault();
   }
 
+  // The whole character, an emoji has two parts.
+  const underCursor =
+    caret < input.length ? String.fromCodePoint(input.codePointAt(caret)!) : "";
+
   return (
     <dialog className="terminal" open aria-label="Terminal" ref={windowRef}>
       <header className="terminal-bar" {...dragHandlers}>
@@ -212,7 +235,10 @@ export function Terminal({
       >
         <section role="log">
           {(ready ? entries : entries.slice(0, started)).map((entry, i) => (
-            <p className="terminal-line" key={i}>
+            <p
+              className={`terminal-line${entry.cwd ? " typed" : ""}`}
+              key={i}
+            >
               {entry.cwd ? (
                 <>
                   <Prompt path={entry.cwd} /> <kbd>{entry.text}</kbd>
@@ -225,35 +251,42 @@ export function Terminal({
             </p>
           ))}
         </section>
-        <label className="terminal-input">
-          {ready && <Prompt path={path} />}
-          <span className="terminal-typing">
-            <input
-              ref={inputRef}
-              className={ready ? undefined : "waiting"}
-              value={input}
-              maxLength={MAX_LENGTH}
-              onChange={(event) => setInput(event.target.value)}
-              onKeyDown={handleKeyDown}
-              onSelect={updateCaret}
-              onScroll={updateCaret}
-              aria-label="Command"
-              autoCapitalize="off"
-              autoComplete="off"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="go"
-            />
-            <span
-              // A new key restarts the blinking, so the cursor stays visible while
-              // typing.
-              key={ready ? `${input}:${caret.at}` : "waiting"}
-              className="terminal-cursor"
-              style={{
-                left: ready ? `calc(${caret.at}ch - ${caret.scrolled}px)` : 0,
-              }}
-            />
-          </span>
+        <label className="terminal-input terminal-line typed">
+          {ready && (
+            <>
+              <Prompt path={path} />{" "}
+            </>
+          )}
+          <kbd ref={typedRef} aria-hidden="true">
+            {ready && input.slice(0, caret)}
+            <span className="terminal-cell">
+              {(ready && underCursor) || " "}
+              <span
+                // A new key restarts the blinking, so the cursor stays visible
+                // while typing.
+                key={ready ? `${input}:${caret}` : "waiting"}
+                className="terminal-cursor"
+              />
+            </span>
+            {ready && input.slice(caret + underCursor.length)}
+          </kbd>
+          <textarea
+            ref={inputRef}
+            value={input}
+            maxLength={MAX_LENGTH}
+            // A command has one line, also when the pasted text has more.
+            onChange={(event) =>
+              setInput(event.target.value.replace(/[\r\n]+/g, " "))
+            }
+            onKeyDown={handleKeyDown}
+            onSelect={updateCaret}
+            aria-label="Command"
+            autoCapitalize="off"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="go"
+          />
         </label>
       </div>
       {Program && <Program exit={exitProgram} />}
