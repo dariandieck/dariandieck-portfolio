@@ -1,7 +1,7 @@
 import { PortfolioButton } from "../components/PortfolioButton";
 import { ScrollHint } from "../components/ScrollHint";
 import { TerminalButton } from "../components/TerminalButton";
-import { home } from "../data/pages.ts";
+import { about } from "../data/pages.ts";
 import "./Home.css";
 
 type Props = {
@@ -19,7 +19,7 @@ export function Home({ navigate, openTerminal }: Props) {
             <p className="study">Dual study program @ DHBW Ravensburg</p>
             <p className="major">Data Science &amp; AI</p>
           </hgroup>
-          <p className="about">{home.description}</p>
+          <p className="about">{about}</p>
           <p className="build">build {__COMMIT_HASH__}</p>
           <nav className="actions" aria-label="Main">
             <PortfolioButton navigate={navigate} />

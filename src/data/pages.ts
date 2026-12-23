@@ -16,10 +16,12 @@ export const home: Page = {
   file: "index.html",
   url: "https://dariandieck.com/",
   title: "Darian Dieck",
-  // Also the text on the start page.
   description:
-    "I work on AI, machine learning and empirical research, mostly with Python and PyTorch. In short: I try things out and see what works.",
+    "I work on AI, machine learning and empirical research, mostly with Python and PyTorch.",
 };
+
+// The text on the start page. Search engines only get the first sentence.
+export const about = `${home.description} Or in other words: I try things out and see what works.`;
 
 const portfolio: Page = {
   path: "/portfolio",
