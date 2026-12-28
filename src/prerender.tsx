@@ -3,6 +3,7 @@ import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { App } from "./App";
 import type { Page } from "./data/pages.ts";
 import { person } from "./data/person.ts";
+import { website } from "./data/website.ts";
 
 // Only runs in the build, see scripts/prerender.ts.
 export const renderPage = ({ path }: Page) =>
@@ -25,7 +26,7 @@ export const renderHead = ({ path, url, title, description }: Page) =>
       {path === "/" && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify([website, person]) }}
         />
       )}
     </>,
